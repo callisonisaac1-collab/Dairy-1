@@ -18,3 +18,7 @@ To use it from your phone, enable **GitHub Pages** for this repo (Settings → P
 - **Export / Import backup** as a JSON file.
 
 Data is stored in your browser (localStorage). Each device keeps its own copy, so use Export/Import to move data between devices.
+
+## Shared hosted version
+
+`shared/dairy-task-log.html` is the shared version, hosted on claude.ai. The whole team uses one board, saved in a shared database and updated live. Each log entry records who did the task. Share it from the page's Share menu, and give people **Contributor** access so they can log tasks.

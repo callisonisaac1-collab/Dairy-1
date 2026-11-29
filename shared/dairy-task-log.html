@@ -1,0 +1,355 @@
+<title>Dairy Task Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shared yard board the whole farm team updates
+   IDEA the whiteboard in the dairy office: every job, when it was last done, who did it
+   PICTURE the task list itself, each row with a bar filling up as its next due date nears
+   COLOUR white ground, Friesian black ink, grass green lead, amber due, red overdue
+   TYPE Barlow Condensed (farm-gate sign lettering) + Barlow
+   LAYOUT laptop: green title band, filter tiles, list left and recent activity right; phone: one column, activity last */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1511);--panel:light-dark(#f4f6f3,#18201b);--ink:light-dark(#121512,#e9eee9);--muted:light-dark(#5b645d,#9aa69d);
+--line:light-dark(#dde2dc,#2b352e);--green:light-dark(#1d7a36,#4fbf6b);--band:light-dark(#1d7a36,#123d1f);--band-ink:#fff;
+--ok:light-dark(#1d7a36,#5fd17d);--soon:light-dark(#a86400,#f2b84b);--late:light-dark(#c4231b,#ff7a70);--none:light-dark(#7a837c,#7f8b83);
+--track:light-dark(#e8ece7,#253029)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--band-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px}
+.hwrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font:700 clamp(34px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+header p{margin:4px 0 0;opacity:.88}
+.wrap{max-width:1240px;margin:0 auto}
+main{padding-block:20px 48px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.tile b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+.tile span{font-size:14px;color:var(--muted)}
+.tile[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-1px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tools>*{flex:1 1 170px}
+.tools .add{flex:0 0 auto}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+button{padding:9px 14px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+:root[data-theme=dark] button.go{color:#07140b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.go{color:#07140b}}
+button.warn{color:var(--late)}
+button.warn.armed{background:var(--late);color:#fff;border-color:var(--late)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.task h3{margin:0;font:700 22px/1.15 "Barlow Condensed",sans-serif}
+.cat{font-size:13px;color:var(--muted)}
+.meta{font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.status{font-weight:600;white-space:nowrap}
+.ok .status{color:var(--ok)}.soon .status{color:var(--soon)}.late .status{color:var(--late)}.none .status{color:var(--none)}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.ok .bar i{background:var(--ok)}.soon .bar i{background:var(--soon)}.late .bar i{background:var(--late)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+aside{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+aside h2{margin:0 0 8px;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.feed li:first-child{border-top:0}
+.feed small{display:block;color:var(--muted);font-size:13px}
+.note{padding:28px 12px;text-align:center;color:var(--muted)}
+.banner{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--soon);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px}
+dialog h2{margin:0 0 6px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dacts .sp{flex:1}
+.hist{list-style:none;margin:8px 0 0;padding:0;max-height:55vh;overflow:auto}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.hist small{display:block;color:var(--muted);font-size:13px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.task{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="pad">
+  <div class="hwrap">
+    <div>
+      <h1>Dairy Task Log</h1>
+      <p>Shared by the whole team. Tap <b>Done now</b> when a job is finished.</p>
+    </div>
+  </div>
+</header>
+
+<main class="pad">
+  <div class="wrap">
+    <div id="banner" class="banner" hidden></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search tasks">
+      <select id="catFilter" aria-label="Category"></select>
+      <select id="sort" aria-label="Sort">
+        <option value="due">Most urgent first</option>
+        <option value="last">Recently done first</option>
+        <option value="name">A to Z</option>
+      </select>
+      <button class="go add" id="addBtn">Add task</button>
+    </div>
+    <div class="cols">
+      <section id="list"><div class="note">Loading tasks…</div></section>
+      <aside>
+        <h2>Recent activity</h2>
+        <ul class="feed" id="feed"><li class="meta">Nothing logged yet.</li></ul>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<dialog id="taskDlg">
+  <form id="taskForm">
+    <h2 id="taskTitle">Add task</h2>
+    <label for="fName">Task</label>
+    <input id="fName" required maxlength="80" placeholder="Clean milking parlour">
+    <div class="two">
+      <div><label for="fCat">Category</label><input id="fCat" list="catList" maxlength="40" placeholder="Milking"><datalist id="catList"></datalist></div>
+      <div><label for="fFreq">Repeat every (days)</label><input id="fFreq" type="number" min="0" step="1" placeholder="0 = no schedule"></div>
+    </div>
+    <label for="fNotes">Notes</label>
+    <textarea id="fNotes" rows="2" maxlength="300"></textarea>
+    <div class="dacts">
+      <button type="button" class="warn" id="delBtn" hidden>Delete task</button>
+      <span class="sp"></span>
+      <button type="button" data-close>Cancel</button>
+      <button class="go" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="doneDlg">
+  <form id="doneForm">
+    <h2 id="doneTitle">Log task</h2>
+    <div class="two">
+      <div><label for="dWhen">When</label><input id="dWhen" type="datetime-local" required></div>
+      <div><label for="dWho">Done by</label><input id="dWho" maxlength="40" placeholder="Leave blank for you"></div>
+    </div>
+    <label for="dNote">Note</label>
+    <input id="dNote" maxlength="200" placeholder="e.g. 3 cows treated">
+    <div class="dacts"><span class="sp"></span><button type="button" data-close>Cancel</button><button class="go" type="submit">Log it</button></div>
+  </form>
+</dialog>
+
+<dialog id="histDlg">
+  <form id="histForm">
+    <h2 id="histTitle">History</h2>
+    <ul class="hist" id="histList"></ul>
+    <div class="dacts"><span class="sp"></span><button type="button" data-close>Close</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const DAY = 86400000, KEEP = 60;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){ try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+
+let db = null, user = null, myId = null, canWrite = true;
+let tasks = [], names = {}, loaded = false, filter = '', editing = null, logging = null, viewing = null;
+const queues = {};
+
+function banner(msg){ $('banner').hidden = !msg; $('banner').textContent = msg || ''; }
+const sod = ms => { const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); };
+function ago(ms){
+  const days = Math.round((sod(Date.now()) - sod(ms)) / DAY);
+  if (days <= 0){ const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m/60) + ' h ago'; }
+  if (days === 1) return 'yesterday';
+  return days < 60 ? days + ' days ago' : Math.round(days/30) + ' months ago';
+}
+const fmt = ms => new Date(ms).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+function status(t){
+  const h = t.history || [], last = h[0] && h[0].at;
+  if (!last) return {k:'none', label:'Never done', rank:3, fill:0};
+  if (!t.freq) return {k:'ok', label:'No schedule', rank:4, fill:0};
+  const dueIn = Math.round((sod(last + t.freq*DAY) - sod(Date.now())) / DAY);
+  const fill = Math.min(100, (Date.now() - last) / (t.freq*DAY) * 100);
+  if (dueIn < 0) return {k:'late', label:`Overdue ${-dueIn} day${dueIn === -1 ? '' : 's'}`, rank:0, dueIn, fill:100};
+  if (dueIn === 0) return {k:'soon', label:'Due today', rank:1, dueIn, fill};
+  if (dueIn <= Math.max(1, Math.round(t.freq*.2))) return {k:'soon', label:`Due in ${dueIn} day${dueIn === 1 ? '' : 's'}`, rank:1, dueIn, fill};
+  return {k:'ok', label:`Due in ${dueIn} days`, rank:2, dueIn, fill};
+}
+const whoOf = e => e.who || (e.by ? (e.by === myId ? 'you' : (names[e.by] && names[e.by].name) || 'Someone') : 'Someone');
+
+function render(){
+  if (user){
+    const ids = [...new Set(tasks.flatMap(t => (t.history || []).map(e => e.by)).filter(Boolean))];
+    if (ids.length) user.profiles(ids).then(ps => { names = ps; paint(); });
+  }
+  paint();
+}
+
+function paint(){
+  const c = {late:0, soon:0, ok:0, none:0};
+  tasks.forEach(t => c[status(t).k]++);
+  $('tiles').innerHTML = [['', tasks.length, 'All tasks', 'ink'], ['late', c.late, 'Overdue', 'late'], ['soon', c.soon, 'Due soon', 'soon'], ['ok', c.ok, 'Up to date', 'ok']]
+    .map(([k,n,l,col]) => `<button class="tile" data-f="${k}" aria-pressed="${filter === k}"><b style="color:var(--${col})">${n}</b><span>${l}</span></button>`).join('');
+
+  const cats = [...new Set(tasks.map(t => t.category).filter(Boolean))].sort();
+  const cf = $('catFilter'), cur = cf.value;
+  cf.innerHTML = '<option value="">All categories</option>' + cats.map(x => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  $('catList').innerHTML = cats.map(x => `<option value="${esc(x)}">`).join('');
+  $('addBtn').hidden = !canWrite;
+
+  const q = $('search').value.trim().toLowerCase(), cat = cf.value, sort = $('sort').value;
+  const list = tasks.filter(t => (!q || (t.name + ' ' + (t.notes || '')).toLowerCase().includes(q)) && (!cat || t.category === cat) && (!filter || status(t).k === filter));
+  const lastAt = t => (t.history && t.history[0] && t.history[0].at) || 0;
+  list.sort((a,b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'last') return lastAt(b) - lastAt(a);
+    const x = status(a), y = status(b);
+    return x.rank - y.rank || (x.dueIn ?? 0) - (y.dueIn ?? 0) || a.name.localeCompare(b.name);
+  });
+
+  if (!loaded) return;
+  $('list').innerHTML = !tasks.length
+    ? `<div class="note">No tasks yet.${canWrite ? ' Use <b>Add task</b> to put your first job on the board.' : ''}</div>`
+    : !list.length ? '<div class="note">No tasks match.</div>'
+    : list.map(t => {
+      const s = status(t), e = (t.history || [])[0];
+      return `<div class="task ${s.k}">
+        <div>
+          ${t.category ? `<div class="cat">${esc(t.category)}</div>` : ''}
+          <h3>${esc(t.name)}</h3>
+          <div class="meta"><span class="status">${s.label}</span> · ${t.freq ? `every ${t.freq} day${t.freq == 1 ? '' : 's'}` : 'no schedule'}</div>
+          <div class="meta">${e ? `Last done <b>${ago(e.at)}</b> by ${esc(whoOf(e))} · ${fmt(e.at)}${e.note ? ` · “${esc(e.note)}”` : ''}` : 'Not done yet'}</div>
+          ${t.notes ? `<div class="meta">${esc(t.notes)}</div>` : ''}
+        </div>
+        <div class="acts">
+          ${canWrite ? `<button class="go" data-a="quick" data-id="${esc(t.id)}">Done now</button><button data-a="log" data-id="${esc(t.id)}">Log…</button>` : ''}
+          <button data-a="hist" data-id="${esc(t.id)}">History</button>
+          ${canWrite ? `<button data-a="edit" data-id="${esc(t.id)}">Edit</button>` : ''}
+        </div>
+        ${t.freq ? `<div class="bar"><i style="width:${s.fill.toFixed(1)}%"></i></div>` : ''}
+      </div>`;
+    }).join('');
+
+  const feed = tasks.flatMap(t => (t.history || []).map(e => ({...e, task: t.name}))).sort((a,b) => b.at - a.at).slice(0, 15);
+  $('feed').innerHTML = feed.length
+    ? feed.map(e => `<li><b>${esc(e.task)}</b> — ${esc(whoOf(e))}<small>${ago(e.at)} · ${fmt(e.at)}${e.note ? ' · ' + esc(e.note) : ''}</small></li>`).join('')
+    : '<li class="meta">Nothing logged yet.</li>';
+  if (viewing) paintHist();
+}
+
+const find = id => tasks.find(t => t.id === id);
+function write(id, fn){
+  queues[id] = (queues[id] || Promise.resolve()).then(fn).catch(err => {
+    if (err && err.code === 'invalid_argument'){ canWrite = false; banner('You can view this board but not change it. Ask the owner for Contributor access.'); paint(); }
+    else banner('That change could not be saved. Check your connection and try again.');
+  });
+  return queues[id];
+}
+async function addEntry(id, entry){
+  write(id, async () => {
+    const ref = db.collection('tasks').doc(id), snap = await ref.get();
+    if (!snap.exists) return;
+    const h = [entry, ...(snap.data().history || [])].sort((a,b) => b.at - a.at).slice(0, KEEP);
+    await ref.update({history: h});
+  });
+}
+async function removeEntry(id, at){
+  write(id, async () => {
+    const ref = db.collection('tasks').doc(id), snap = await ref.get();
+    if (!snap.exists) return;
+    await ref.update({history: (snap.data().history || []).filter(e => e.at !== at)});
+  });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-close')) return b.closest('dialog').close();
+  if (b.dataset.f !== undefined){ filter = filter === b.dataset.f ? '' : b.dataset.f; return paint(); }
+  const t = b.dataset.id && find(b.dataset.id);
+  if (b.dataset.a === 'quick' && t){ addEntry(t.id, {at: Date.now(), by: myId, who: ls.get('dtl.who'), note: ''}); b.textContent = 'Logged ✓'; b.disabled = true; }
+  if (b.dataset.a === 'log' && t) openLog(t);
+  if (b.dataset.a === 'hist' && t){ viewing = t.id; paintHist(); $('histDlg').showModal(); }
+  if (b.dataset.a === 'edit' && t) openTask(t);
+  if (b.dataset.rm){
+    if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = 'Remove?'; return; }
+    removeEntry(viewing, +b.dataset.rm);
+  }
+});
+['search','catFilter','sort'].forEach(id => $(id).addEventListener('input', paint));
+$('histDlg').addEventListener('close', () => { viewing = null; });
+
+$('addBtn').onclick = () => openTask(null);
+function openTask(t){
+  editing = t ? t.id : null;
+  $('taskTitle').textContent = t ? 'Edit task' : 'Add task';
+  $('fName').value = t ? t.name : ''; $('fCat').value = t ? t.category || '' : '';
+  $('fFreq').value = t && t.freq ? t.freq : ''; $('fNotes').value = t ? t.notes || '' : '';
+  const d = $('delBtn'); d.hidden = !t; d.classList.remove('armed'); d.textContent = 'Delete task';
+  $('taskDlg').showModal();
+}
+$('taskForm').onsubmit = e => {
+  e.preventDefault();
+  const data = {name: $('fName').value.trim(), category: $('fCat').value.trim(), freq: Math.max(0, parseInt($('fFreq').value, 10) || 0), notes: $('fNotes').value.trim()};
+  if (!data.name) return;
+  if (editing) write(editing, () => db.collection('tasks').doc(editing).update(data));
+  else { const ref = db.collection('tasks').doc(); write(ref.id, () => ref.set({...data, history: [], createdAt: Date.now()})); }
+  $('taskDlg').close();
+};
+$('delBtn').onclick = () => {
+  const d = $('delBtn');
+  if (!d.classList.contains('armed')){ d.classList.add('armed'); d.textContent = 'Tap again to delete with its history'; return; }
+  const id = editing; write(id, () => db.collection('tasks').doc(id).delete()); $('taskDlg').close();
+};
+
+function openLog(t){
+  logging = t.id;
+  $('doneTitle').textContent = t.name;
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('dWhen').value = d.toISOString().slice(0,16);
+  $('dWho').value = ls.get('dtl.who'); $('dNote').value = '';
+  $('doneDlg').showModal();
+}
+$('doneForm').onsubmit = e => {
+  e.preventDefault();
+  const at = new Date($('dWhen').value).getTime(); if (isNaN(at)) return;
+  const who = $('dWho').value.trim(); ls.set('dtl.who', who);
+  addEntry(logging, {at, by: myId, who, note: $('dNote').value.trim()});
+  $('doneDlg').close();
+};
+
+function paintHist(){
+  const t = find(viewing);
+  if (!t){ $('histDlg').close(); return; }
+  $('histTitle').textContent = t.name;
+  const h = t.history || [];
+  $('histList').innerHTML = h.length ? h.map(e => `<li><div>${fmt(e.at)} — ${esc(whoOf(e))}<small>${ago(e.at)}${e.note ? ' · ' + esc(e.note) : ''}</small></div>
+      ${canWrite ? `<button type="button" class="warn" data-rm="${e.at}">Remove</button>` : ''}</li>`).join('')
+    : '<li class="meta">Nothing logged yet.</li>';
+}
+
+async function start(){
+  const c = window.claude;
+  if (!c || !c.use){ banner('Open this page in Claude to see and update the shared board.'); $('list').innerHTML = ''; return; }
+  [db, user] = await Promise.all([c.use('db'), c.use('user')]);
+  if (!db){ banner('Sign in to see and update the shared board.'); $('list').innerHTML = ''; return; }
+  if (user){ myId = await user.id(); const w = await user.can('data.write'); if (w === false){ canWrite = false; banner('You can view this board but not change it. Ask the owner for Contributor access.'); } }
+  const timer = setTimeout(() => banner(loaded ? 'The board may be out of date: the connection is slow.' : 'Still connecting to the shared board…'), 10000);
+  db.collection('tasks').onSnapshot(snap => {
+    tasks = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    loaded = true;
+    if (!snap.metadata.fromCache){ clearTimeout(timer); if (canWrite) banner(''); }
+    render();
+  }, err => { clearTimeout(timer); loaded = true; banner(err.code === 'revoked' ? 'This board is no longer available to you.' : 'The shared board could not be loaded. Reopen the page to try again.'); paint(); });
+}
+start();
+setInterval(paint, 60000);
+}
+</script>
