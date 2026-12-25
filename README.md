@@ -22,3 +22,7 @@ Data is stored in your browser (localStorage). Each device keeps its own copy, s
 ## Shared hosted version
 
 `shared/dairy-task-log.html` is the shared version, hosted on claude.ai. The whole team uses one board, saved in a shared database and updated live. Each log entry records who did the task. Share it from the page's Share menu, and give people **Contributor** access so they can log tasks. An English/Español switch in the header changes the language for each person.
+
+## Semen tank
+
+`shared/semen-tank.html` is a separate shared page, also hosted on claude.ai, for the semen inventory. It draws the nitrogen tank from above, with one dot per straw in each canister. The team taps **Take 1 out** for each straw used, and adds deliveries and tank counts. Days left, run-out dates and what to order update every day. It has the same English/Español switch. Give people **Contributor** access so they can log straws.
