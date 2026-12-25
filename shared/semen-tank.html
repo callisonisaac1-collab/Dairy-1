@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <style>
 :root{color-scheme:light dark;
 --ice:light-dark(#b9e3ec,#0d2429);--bg:light-dark(#fff,#08181c);--ink:light-dark(#0c2329,#e6f4f7);--mut:light-dark(#48636a,#94b2b9);
@@ -52,6 +53,7 @@ button:disabled{opacity:.5}
 .note{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin-top:28px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}details ol{margin:4px 0 0;padding-left:22px;font-size:15px}details li{margin:6px 0}
 code{font:14px/1.5 ui-monospace,monospace;background:var(--line);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+#auto{margin-top:20px;border-top:1px solid var(--line)}#auto .h3{margin-top:16px}
 #dcOut{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#dcSum{font-weight:600}#dcWarn{color:var(--red);margin-top:6px}#dcCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
 #dcSires label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin-top:6px;color:var(--ink);font-size:15px;overflow-wrap:anywhere}#dcSires label select{margin:0}
 input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit;font-weight:600;color:inherit;background:transparent;border:1.5px solid var(--ink);border-radius:16px;padding:4px 12px;margin-right:10px}
@@ -178,6 +180,9 @@ footer{padding-block:28px 90px}
   <div id="dcOut" hidden><p id="dcSum"></p><p id="dcTake" class="sm"></p><p id="dcWarn"></p>
     <div id="dcSires"></div>
     <details id="dcColD"><summary data-t="dcC"></summary><div id="dcCols"></div></details></div>
+  <div id="auto"><h3 class="h3" data-t="auT"></h3><p class="sm" id="auSay"></p>
+    <label id="auDirL"><span data-t="auDir"></span><input id="auDir" maxlength="300" autocomplete="off" spellcheck="false"></label>
+    <div class="row" style="margin-top:10px"><button type="button" id="auOn"></button><button type="button" id="auNow" data-t="auNow"></button><button type="button" id="auOpen" data-t="auOpen"></button></div><p id="auSt" role="status" style="margin-top:10px"></p></div>
   <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" id="dcGo" data-t="dcGo"></button></div></form></dialog>
 
 <script>
@@ -186,7 +191,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const p1=(n,a,b)=>+n===1?a:b;
 const T={
-en:{dcT:'Import from DairyComp',dcH:'Pick a report file saved from DairyComp. You can import the same animals again any time: what is already here is not added twice. Nothing is changed in DairyComp. A straw already taken out here with the same animal number and date is not counted twice, but one without a number is, so stop tapping straws for breedings you import.',dcHow:'How to make the file',
+en:{dcT:'Import from DairyComp',auT:'Every day by itself',auWeb:'This runs in the Semen tank app installed on the computer that has DairyComp. In the Claude desktop app on that computer, open this page and choose Install as app from the Share menu. Then open the app and come back here.',auInst:'Install as app',auOpenApp:'Open the app',
+ auApp:'The app looks in this folder every 10 minutes and imports each new .csv report. It only reads files in this folder. Leave the app open; it can be minimized.',auDir:'Folder where DairyComp saves the report',auOnB:'Turn on',auOffB:'Turn off',auNow:'Check now',auOpen:'Open folder',
+ auS:{on:'On. Waiting for a new report.',off:'Off.',ask:'Claude needs your OK again before the app can read the folder. Tap Check now.',no:'The app was not allowed to read files on this computer, so automatic import is off. You can still pick a file above.',dir:'That folder could not be opened. Check the name.',bad:x=>`${x} could not be imported by itself. Pick it above to see why.`,fail:'The report was read but not saved. It will try again in 10 minutes.',done:(x,d)=>`On. Last report: ${x}, ${d}.`},dcTo:n=>`${n} ${p1(n,'bull','bulls')} to match`,dcSaveB:'Save',auFix:'daily import needs attention',dcH:'Pick a report file saved from DairyComp. You can import the same animals again any time: what is already here is not added twice. Nothing is changed in DairyComp. A straw already taken out here with the same animal number and date is not counted twice, but one without a number is, so stop tapping straws for breedings you import.',dcHow:'How to make the file',
  dcS1:'In DairyComp, type this on the command line:',dcS2:'Choose the events FRESH, BRED, PREG, OPEN, ABORT, SOLD and DIED. Go back 15 months the first time, and at least 60 days after that.',dcS3:'Save the report with the spreadsheet or disk icon, as a .csv file.',dcS4:'A list with one line per cow works too, but gives less history:',
  dcF:'Report file (.csv)',dcC:'Columns found in the file',dcGo:'Import',dcXls:'This is an Excel file. In Excel, choose Save As, CSV, then pick that file.',dcBad:'No animals could be read from this file. Check the columns below.',dcNeed:'Choose the column for the animal ID, and either Event and Date, or the calving, breeding or repro status columns.',dcWait:'Still loading what is saved. Try again in a moment.',dcNo:'This file could not be read.',
  dcCol:{id:'Animal ID',lact:'Lactation',fdat:'Fresh (calving) date',rpro:'Repro status',ev:'Event',date:'Event date',rem:'Remark (bull used)',bred:'Last breeding date',tb:'Times bred',sire:'Last service sire'},none:'Not in the file',
@@ -222,7 +229,9 @@ en:{dcT:'Import from DairyComp',dcH:'Pick a report file saved from DairyComp. Yo
  asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…'},
-es:{dcT:'Importar de DairyComp',dcH:'Elige un reporte guardado de DairyComp. Puedes importar los mismos animales otra vez: lo que ya está no se añade dos veces. En DairyComp no se cambia nada. Una pajilla ya sacada aquí con el mismo animal y fecha no se cuenta dos veces, pero una sin número sí; no toques pajillas de inseminaciones que vas a importar.',dcHow:'Cómo hacer el archivo',
+es:{dcT:'Importar de DairyComp',auT:'Cada día, solo',auWeb:'Esto funciona en la app Semen tank instalada en la computadora que tiene DairyComp. En la app de Claude para computadora, abre esta página y elige Install as app en el menú Share. Luego abre la app y vuelve aquí.',auInst:'Instalar como app',auOpenApp:'Abrir la app',
+ auApp:'La app revisa esta carpeta cada 10 minutos e importa cada reporte .csv nuevo. Solo lee archivos de esta carpeta. Deja la app abierta; puede estar minimizada.',auDir:'Carpeta donde DairyComp guarda el reporte',auOnB:'Activar',auOffB:'Desactivar',auNow:'Revisar ahora',auOpen:'Abrir carpeta',
+ auS:{on:'Activado. Esperando un reporte nuevo.',off:'Desactivado.',ask:'Claude necesita tu permiso otra vez para leer la carpeta. Toca Revisar ahora.',no:'No se permitió leer archivos en esta computadora; la importación automática está apagada. Aún puedes elegir un archivo arriba.',dir:'No se pudo abrir esa carpeta. Revisa el nombre.',bad:x=>`${x} no se pudo importar solo. Elígelo arriba para ver por qué.`,fail:'El reporte se leyó pero no se guardó. Lo intentará otra vez en 10 minutos.',done:(x,d)=>`Activado. Último reporte: ${x}, ${d}.`},dcTo:n=>`${n} ${p1(n,'toro','toros')} por relacionar`,dcSaveB:'Guardar',auFix:'revisa la importación diaria',dcH:'Elige un reporte guardado de DairyComp. Puedes importar los mismos animales otra vez: lo que ya está no se añade dos veces. En DairyComp no se cambia nada. Una pajilla ya sacada aquí con el mismo animal y fecha no se cuenta dos veces, pero una sin número sí; no toques pajillas de inseminaciones que vas a importar.',dcHow:'Cómo hacer el archivo',
  dcS1:'En DairyComp, escribe esto en la línea de comandos:',dcS2:'Elige los eventos FRESH, BRED, PREG, OPEN, ABORT, SOLD y DIED. La primera vez, 15 meses atrás; después, al menos 60 días.',dcS3:'Guarda el reporte con el icono de hoja de cálculo o de disco, como archivo .csv.',dcS4:'También sirve una lista con una línea por vaca, pero trae menos historia:',
  dcF:'Archivo del reporte (.csv)',dcC:'Columnas del archivo',dcGo:'Importar',dcXls:'Es un archivo de Excel. En Excel, elige Guardar como, CSV, y luego escoge ese archivo.',dcBad:'No se pudo leer ningún animal. Revisa las columnas de abajo.',dcNeed:'Elige la columna del número de animal, y Evento y Fecha, o las de parto, inseminación o estado reproductivo.',dcWait:'Aún se está cargando lo guardado. Inténtalo en un momento.',dcNo:'No se pudo leer este archivo.',
  dcCol:{id:'Número de animal',lact:'Lactancia',fdat:'Fecha de parto',rpro:'Estado reproductivo',ev:'Evento',date:'Fecha del evento',rem:'Remark (toro usado)',bred:'Última inseminación',tb:'Veces inseminada',sire:'Último toro usado'},none:'No está en el archivo',
@@ -263,6 +272,7 @@ const L=()=>T[lang];
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
+let auSt='',au={};try{au=JSON.parse(ls.get('st.auto'))||{}}catch{}
 let tab=location.hash==='#repro'?'repro':'semen',repro=[],dcD=[],sires=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
 let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
@@ -315,7 +325,7 @@ function paint(){
   document.querySelectorAll('[data-t]').forEach(e=>{if(!e.classList.contains('arm'))e.textContent=t[e.dataset.t]});
   const m=demo?t.demo:note?t[note]:'';$('msg').hidden=!m;$('msgText').textContent=m;$('demoOff').hidden=!demo;
   const ready=demo||(got.b&&got.m&&got.d&&got.s),{rows,us,valid}=ready?stats():{rows:[],us:[],valid:[]},low=rows.filter(r=>r.low);
-  $('add').hidden=!live();$('dcAdd').hidden=!(live()&&(demo||got.r));$('demoOn').hidden=!!(demo||rows.length);$('main').hidden=!rows.length;
+  $('add').hidden=!live();$('dcAdd').hidden=!(live()&&(demo||got.r));if(ready){const n=Object.keys(dcOpen()).length;$('dcAdd').textContent=t.dcT+(!demo&&au.on&&auSt?' ('+t.auFix+')':n?' ('+t.dcTo(n)+')':'')}$('demoOn').hidden=!!(demo||rows.length);$('main').hidden=!rows.length;
   if(!ready)$('head').textContent=note==='noDb'||note==='load'?t.name:t.slow;
   else if(!rows.length){$('head').textContent=t.empty;$('sub').textContent=t.emptySub}
   else{$('head').textContent=!low.length?t.noneOrder:low.length===1?t.order1(low[0].name):t.orderN(low[0].name,low.length-1);
@@ -546,33 +556,85 @@ function dcPlan(){
   for(const[a,v]of Object.entries(neu)){v.ev=v.ev.map(clean).sort((p,q)=>ord(p)<ord(q)?-1:1);const o=old[a],sig=x=>JSON.stringify(x.ev.map(e=>Object.entries(clean(e)).filter(([k])=>k!=='sh').sort().join()).sort())+(x.from||'');if(o&&sig(o)===sig(v))continue;P.changed++;const id=bucket(a);T[id]=T[id]||{...(D[id]||{})};T[id][a]=v}
   P.writes=Object.entries(T).map(([id,a])=>[id,{a},D[id]?{a:D[id]}:null]);return P;
 }
+// bull names in recent saved DairyComp breedings that nobody has matched yet
+function dcOpen(){const of=sireOf(),from=day(-60),o={};dcAnimals().forEach(([,v])=>v.ev.forEach(e=>{if(e.k!=='bred'||!e.s||e.d<from)return;const r=of(e.s);if(!r.bull&&!r.known){const k=sk(e.s);(o[k]=o[k]||{name:e.s,n:0}).n++}}));return o}
+const NOP={writes:[],n:0,changed:0};
 const picks={};
 function withDc(P,fn){const w=src(),d=w.dc,s=w.sires,m=Object.fromEntries(P.writes.map(x=>[x[0],{id:x[0],...x[1]}])),nd=[...d.filter(x=>!m[x.id]),...Object.values(m)],ns=[...s.filter(x=>!picks[x.id]),...Object.entries(picks).map(([id,v])=>({id,...v}))];
   if(demo){demo.dc=nd;demo.sires=ns}else{dcD=nd;sires=ns}try{return fn()}finally{if(demo){demo.dc=d;demo.sires=s}else{dcD=d;sires=s}}}
 function dcPaint(){
-  const t=L(),F=dcF;$('dcOut').hidden=!F;$('dcGo').disabled=true;if(!F)return;
+  const t=L(),F=dcF,op=F?{}:dcOpen();$('dcOut').hidden=!F&&!Object.keys(op).length;$('dcColD').hidden=!F;$('dcGo').disabled=true;$('dcGo').textContent=F?t.dcGo:t.dcSaveB;$('dcGo').hidden=$('dcOut').hidden;
+  $('dcSum').textContent=$('dcWarn').textContent=$('dcTake').textContent=$('dcSires').innerHTML='';if(!F){dcSires(op);return}
   $('dcCols').innerHTML=Object.keys(COL).map(k=>`<label>${esc(t.dcCol[k])}<select data-col="${k}"><option value="-1">${esc(t.none)}</option>${F.head.map((h,i)=>`<option value="${i}" ${F.map[k]===i?'selected':''}>${esc(h||'('+(i+1)+')')}</option>`).join('')}</select></label>`).join('');
   const P=F.plan=dcPlan();$('dcSires').innerHTML=$('dcTake').textContent=$('dcWarn').textContent='';
   if(!P.ok||!P.n){$('dcSum').textContent=P.ok?t.dcBad:t.dcNeed;$('dcColD').open=true;return}
-  const of=sireOf(),un=Object.entries(P.sires).filter(([k,v])=>{const r=of(v.name);return!r.bull&&!r.known||picks[k]}).sort((a,b)=>b[1].n-a[1].n);
   $('dcSum').textContent=(P.changed?t.dcSum(nf(P.n),nf(P.changed)):t.dcSame)+t.dcEv(nf(P.bred),nf(P.chk),nf(P.calved));dcTake();
   $('dcWarn').textContent=(P.skip?t.dcSkip(nf(P.skip)):'')+(P.unk?t.dcUnk(nf(P.unk)):'')+(F.map.lact<0?t.dcLact:'')+(F.map[P.isEv?'rem':'sire']<0?t.dcSire:'');
-  const val=p=>p?p.bull||'type:'+p.type:'';
-  if(un.length)$('dcSires').innerHTML=`<h3 class="h3">${t.dcMap}</h3><p class="sm">${t.dcMapH}</p>`+un.map(([k,v])=>`<label><span>${esc(v.name)} <span class="sm">(${nf(v.n)})</span></span><select data-sire="${esc(k)}"><option value="">${t.dcLater}</option>${src().bulls.map(b=>`<option value="${esc(b.id)}" ${val(picks[k])===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${KS.map(x=>`<option value="type:${x}" ${val(picks[k])==='type:'+x?'selected':''}>${esc(t.dcOut(t[x]))}</option>`).join('')}</select></label>`).join('');
+  dcSires(P.sires);
   dcGo();
 }
-const dcGo=()=>{$('dcGo').disabled=!(dcF&&dcF.plan&&dcF.plan.n&&(dcF.plan.changed||Object.keys(picks).length))};
-function dcTake(){const sum=()=>stats().rows.reduce((a,r)=>a+r.on,0),a=sum(),b=withDc(dcF.plan,sum);$('dcTake').textContent=src().bulls.length?L().dcTake(a-b):''}
-$('dcAdd').onclick=()=>{dcF=null;for(const k in picks)delete picks[k];$('dcFile').value='';$('dcMsg').textContent='';dcPaint();$('dcDlg').showModal()};
+function dcSires(all){
+  const t=L(),of=sireOf(),un=Object.entries(all).filter(([k,v])=>{const r=of(v.name);return!r.bull&&!r.known||picks[k]}).sort((a,b)=>b[1].n-a[1].n);
+  const val=p=>p?p.bull||'type:'+p.type:'';
+  if(un.length)$('dcSires').innerHTML=`<h3 class="h3">${t.dcMap}</h3><p class="sm">${t.dcMapH}</p>`+un.map(([k,v])=>`<label><span>${esc(v.name)} <span class="sm">(${nf(v.n)})</span></span><select data-sire="${esc(k)}"><option value="">${t.dcLater}</option>${src().bulls.map(b=>`<option value="${esc(b.id)}" ${val(picks[k])===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${KS.map(x=>`<option value="type:${x}" ${val(picks[k])==='type:'+x?'selected':''}>${esc(t.dcOut(t[x]))}</option>`).join('')}</select></label>`).join('');
+}
+const dcGo=()=>{$('dcGo').disabled=!(dcF?dcF.plan&&dcF.plan.n&&(dcF.plan.changed||Object.keys(picks).length):Object.keys(picks).length)};
+function dcTake(){const sum=()=>stats().rows.reduce((a,r)=>a+r.on,0),a=sum(),b=withDc(dcF?dcF.plan:NOP,sum);$('dcTake').textContent=src().bulls.length?L().dcTake(a-b):''}
+const dcText=u=>{if((u[0]===0x50&&u[1]===0x4b)||(u[0]===0xd0&&u[1]===0xcf))return null;let x;if(u[0]===0xff&&u[1]===0xfe)x=new TextDecoder('utf-16le').decode(u);else try{x=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{x=new TextDecoder('windows-1252').decode(u)}return x.replace(/^\uFEFF/,'')};
+const jget=k=>{try{return JSON.parse(ls.get(k))||{}}catch{return{}}};
+const dcLoad=x=>{const F=dcRead(x);if(F){const m=jget('st.cols')[F.head.join('|')];if(m){F.map=m;F.found=true}}return F};
+$('dcAdd').onclick=()=>{dcF=null;autoPaint();for(const k in picks)delete picks[k];$('dcFile').value='';$('dcMsg').textContent='';dcPaint();$('dcDlg').showModal()};
 $('dcFile').onchange=async()=>{const f=$('dcFile').files[0];dcF=null;$('dcMsg').textContent='';for(const k in picks)delete picks[k];if(!f)return dcPaint();
-  try{const u=new Uint8Array(await f.arrayBuffer());if((u[0]===0x50&&u[1]===0x4b)||(u[0]===0xd0&&u[1]===0xcf))$('dcMsg').textContent=L().dcXls;else{let x;if(u[0]===0xff&&u[1]===0xfe)x=new TextDecoder('utf-16le').decode(u);else try{x=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{x=new TextDecoder('windows-1252').decode(u)}
-    dcF=dcRead(x.replace(/^\uFEFF/,''));if(!dcF)$('dcMsg').textContent=L().dcNo;else{$('dcColD').open=!dcF.found}}}catch{dcF=null;$('dcMsg').textContent=L().dcNo}dcPaint()};
-$('dcForm').onchange=e=>{const c=e.target.dataset.col,k=e.target.dataset.sire,v=e.target.value;if(c){dcF.map[c]=+v;dcPaint()}else if(k){if(!v)delete picks[k];else picks[k]=v.startsWith('type:')?{bull:null,type:v.slice(5)}:{bull:v,type:null};dcTake();dcGo()}};
-$('dcForm').onsubmit=async e=>{e.preventDefault();if(!dcF)return;if(!demo&&!(fresh.d&&fresh.r&&fresh.m)){$('dcMsg').textContent=L().dcWait;return}
-  const P=dcPlan(),W=[...Object.entries(picks).map(([k,v])=>{const o=src().sires.find(x=>x.id===k);return['sires',k,v,o?{bull:o.bull,type:o.type}:null]}),...P.writes.map(([id,d,o])=>['dc',id,d,o])];$('dcGo').disabled=true;const done=[];bulk=true;let ok2=true;
-  try{for(const[c,id,d,o]of W){$('dcMsg').textContent=L().dcSave(done.length+1,W.length);if(!await put(c,id,d)){ok2=false;break}done.push([c,id,o])}
-    if(ok2){const o=src().dc.find(d=>d.id==='last');if(await put('dc','last',{date:today,at:Date.now(),who:$('who').value.trim()}))done.push(['dc','last',o?{date:o.date,at:o.at,who:o.who}:null])}}finally{bulk=false}
-  paint();if(ok2){$('dcDlg').close();toast(L().dcDone(nf(P.changed)),done)}else{$('dcMsg').textContent=L().fail;$('dcGo').disabled=false}};
+  try{const x=dcText(new Uint8Array(await f.arrayBuffer()));if(x===null)$('dcMsg').textContent=L().dcXls;else{dcF=dcLoad(x);if(!dcF)$('dcMsg').textContent=L().dcNo;else $('dcColD').open=!dcF.found}}catch{dcF=null;$('dcMsg').textContent=L().dcNo}dcPaint()};
+$('dcForm').onchange=e=>{const c=e.target.dataset.col,k=e.target.dataset.sire,v=e.target.value;if(c){dcF.map[c]=+v;dcF.hand=1;dcPaint()}else if(k){if(!v)delete picks[k];else picks[k]=v.startsWith('type:')?{bull:null,type:v.slice(5)}:{bull:v,type:null};dcTake();dcGo()}};
+async function dcSave(P,pk,isAuto){
+  const W=[...Object.entries(pk).map(([k,v])=>{const o=src().sires.find(x=>x.id===k);return['sires',k,v,o?{bull:o.bull,type:o.type}:null]}),...P.writes.map(([id,d,o])=>['dc',id,d,o])],done=[];let good=true;bulk=true;
+  try{for(const[c,id,d,o]of W){$('dcMsg').textContent=L().dcSave(done.length+1,W.length);if(!await put(c,id,d)){good=false;break}done.push([c,id,o])}
+    if(good&&P!==NOP){const o=src().dc.find(d=>d.id==='last');if(await put('dc','last',{date:today,at:Date.now(),who:$('who').value.trim(),auto:!!isAuto}))done.push(['dc','last',o?{date:o.date,at:o.at,who:o.who||'',auto:!!o.auto}:null])}}finally{bulk=false;$('dcMsg').textContent=''}
+  paint();if(good&&(P.changed||!isAuto))toast(L().dcDone(nf(P.changed)),done);return good;
+}
+const dcReady=()=>demo||(fresh.d&&fresh.r&&fresh.m&&fresh.b&&fresh.s);
+$('dcForm').onsubmit=async e=>{e.preventDefault();if($('dcGo').disabled||bulk)return;if(!dcReady()){$('dcMsg').textContent=L().dcWait;return}
+  $('dcGo').disabled=true;const F=dcF;if(await dcSave(F?dcPlan():NOP,{...picks})){if(F&&F.hand)ls.set('st.cols',JSON.stringify({...jget('st.cols'),[F.head.join('|')]:F.map}));$('dcDlg').close()}else{$('dcMsg').textContent=L().fail;$('dcGo').disabled=false}};
+// ---- automatic import: only in the installed desktop app, which can read a folder the person names
+const DIR0='~/DairyComp-import',EVERY=6e5;
+let desk=null,deskS='unavailable',auBusy=false;
+const auKeep=x=>{au={...au,...x};ls.set('st.auto',JSON.stringify(au))};
+function autoPaint(){
+  const t=L(),app=!!(desk&&desk.fs),st=t.auS;$('auto').hidden=!!demo;$('auDirL').hidden=!app;$('auDir').disabled=!!au.on;if(document.activeElement!==$('auDir'))$('auDir').value=au.dir||DIR0;
+  $('auSay').textContent=app?t.auApp:t.auWeb;$('auNow').hidden=!(app&&au.on);$('auOpen').hidden=!(app&&au.on);
+  $('auOn').hidden=!app&&!(deskS==='available'||deskS==='installed'&&desk.install.open);$('auOn').textContent=app?(au.on?t.auOffB:t.auOnB):deskS==='installed'?t.auOpenApp:t.auInst;
+  $('auSt').textContent=!app?'':!au.on&&auSt!=='no'&&auSt!=='dir'?st.off:auSt==='bad'?st.bad(au.name):auSt?st[auSt]:au.name?st.done(au.name,new Date(au.ran||0).toLocaleString(lang==='es'?'es-US':'en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):st.on;
+}
+const code=e=>String(e&&e.message||'').split(':')[0];
+async function autoRun(click){
+  if(!(desk&&desk.fs)||!au.on||auBusy||bulk||demo||!live()||!dcReady()||(!click&&$('dcDlg').open&&dcF))return;auBusy=true;
+  try{
+    let p=await desk.permissions.state('full-access');if(p==='prompt'&&click)p=(await desk.permissions.request(['full-access']))['full-access'];
+    if(p!=='granted'){auSt=p==='denied'?'no':'ask';return}
+    const dir=au.dir.replace(/[\\/]+$/,'');let fs=[];
+    for(const f of await desk.fs.readdir(dir))if(f.isFile&&/\.(csv|txt)$/i.test(f.name)&&!/^[~.]/.test(f.name)){const path=dir+'/'+f.name,z=await desk.fs.stat(path);if(z.size&&z.size<4e7&&z.mtimeMs>(au.t||0)&&Date.now()-z.mtimeMs>3e4)fs.push({name:f.name,path,t:z.mtimeMs})}
+    fs.sort((a,b)=>a.t-b.t);if(!au.t)fs=fs.slice(-1);if(fs.length||auSt!=='bad')auSt='';
+    for(const f of fs){
+      const x=dcText(await desk.fs.readFile(f.path)),old=dcF,F=x===null?null:dcLoad(x);let P=null;if(F){dcF=F;try{P=dcPlan()}finally{dcF=old}}
+      const bad=!P||!P.ok||!P.n||P.skip>P.n*.2;
+      if(!bad&&!await dcSave(P,{},true)){auSt='fail';break}
+      auKeep({t:f.t,name:f.name,ran:Date.now()});auSt=bad?'bad':'';
+    }
+  }catch(e){const c=code(e);auSt=c==='EPERM'?'no':c==='ENOTSUP'?'ask':/^(ENOENT|ENOTDIR|EACCES)$/.test(c)?'dir':'fail'}
+  finally{auBusy=false;autoPaint();paint()}
+}
+$('auOn').onclick=async()=>{
+  if(!(desk&&desk.fs)){try{const r=await desk.install[deskS==='installed'?'open':'request']();if(r==='installed')deskS=r}catch{}return autoPaint()}
+  if(au.on){auKeep({on:false});auSt='';paint();return autoPaint()}
+  const dir=$('auDir').value.trim()||DIR0;
+  try{const p=(await desk.permissions.request(['full-access']))['full-access'];if(p!=='granted'){auSt='no';return autoPaint()}
+    if(!await desk.fs.exists(dir)){if(dir!==DIR0){auSt='dir';return autoPaint()}await desk.fs.mkdir(dir,{recursive:true})}
+    auKeep({on:true,dir,...(au.dir!==dir?{t:0,name:''}:{})});auSt='';autoPaint();await autoRun(true)}catch(e){auSt=code(e)==='EPERM'?'no':'dir';autoPaint()}
+};
+$('auNow').onclick=()=>autoRun(true);$('auOpen').onclick=()=>desk.shell.openPath(au.dir).catch(()=>{auSt='dir';autoPaint()});
+function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),dot=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};g.fillStyle='#b9e3ec';g.beginPath();g.roundRect(0,0,256,256,52);g.fill();dot(128,128,92,'#0c2329');['#f0649c','#4a8cf0','#c08020','#f0649c','#4a8cf0','#f0649c'].forEach((f,i)=>dot(128+54*Math.cos(i*Math.PI/3),128+54*Math.sin(i*Math.PI/3),19,f));dot(128,128,19,'#fff');return c.toDataURL('image/png')}
+async function autoStart(c){desk=await c.use('desktop').catch(()=>null);if(!desk)return;if(desk.fs){desk.app.dock.setIcon(appIcon()).catch(()=>{});setInterval(()=>autoRun(false),EVERY);for(let i=0;i<30&&!dcReady();i++)await new Promise(r=>setTimeout(r,1000));autoRun(false)}else deskS=await desk.install.state().catch(()=>'unavailable');autoPaint()}
 // paste a herd: number, calved, bred, P
 const pd=x=>{x=(x||'').trim();if(!x)return'';let m=x.match(/^(\d{4})-(\d\d?)-(\d\d?)$/),y,a,b;if(m)[,y,a,b]=m;else if(m=x.match(/^(\d\d?)[\/-](\d\d?)[\/-](\d{4}|\d\d)$/))[,a,b,y]=m;else return null;
   y=+y<100?2000+ +y:+y;const d=new Date(y,a-1,+b,12);if(d.getMonth()!==a-1||y<2000)return null;const s=d.toLocaleDateString('en-CA');return s>today?null:s};
@@ -630,6 +692,7 @@ paint();
 (async()=>{
   const c=window.claude;db=c&&c.use?await c.use('db'):null;if(!db){note='noDb';return paint()}
   const u=await c.use('user').catch(()=>null);if(u&&await u.can('data.write')===false){ok=false;note='ro'}
+  autoStart(c);
   const bad=()=>{note='load';paint()},tm=setTimeout(()=>{if(!(got.b&&got.m&&got.d&&got.s))bad()},10000);
   const on=(n,k,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(s.docs.length||!s.metadata.fromCache)got[k]=1;if(!s.metadata.fromCache)fresh[k]=1;if(got.b&&got.m&&got.d&&got.s){clearTimeout(tm);if(note==='load')note=''}paint()},bad);
   on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);on('repro','r',v=>repro=v);on('dc','d',v=>dcD=v);on('sires','s',v=>sires=v);
