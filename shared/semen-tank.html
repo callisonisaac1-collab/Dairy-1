@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Semen tank</title>
-<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. A Reproduction tab lists animals to preg check and due to calve, with pregnancy rate and conception rate. English and Spanish. Straw inventory, AI breeding, herd reproduction tracker.">
+<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. A Reproduction tab lists animals to preg check and due to calve, with pregnancy rate and conception rate. Imports DairyComp 305 report files. English and Spanish. Straw inventory, AI breeding, herd reproduction tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -50,6 +50,11 @@ button:disabled{opacity:.5}
 .todo.one{display:block;margin-top:32px}.todo.one ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.ub i.pl{background:var(--ink)}
 .note{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin-top:28px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}details ol{margin:4px 0 0;padding-left:22px;font-size:15px}details li{margin:6px 0}
+code{font:14px/1.5 ui-monospace,monospace;background:var(--line);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+#dcOut{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#dcSum{font-weight:600}#dcWarn{color:var(--red);margin-top:6px}#dcCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+#dcSires label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin-top:6px;color:var(--ink);font-size:15px;overflow-wrap:anywhere}#dcSires label select{margin:0}
+input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit;font-weight:600;color:inherit;background:transparent;border:1.5px solid var(--ink);border-radius:16px;padding:4px 12px;margin-right:10px}
 textarea{display:block;width:100%;margin-top:4px;min-height:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,monospace;resize:vertical}
 .hero{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:end;justify-content:space-between}.hero .row{margin-top:20px}.hero>:first-child{flex:1 1 420px}
 .figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;margin:0}
@@ -115,7 +120,7 @@ footer{padding-block:28px 90px}
     <div>
       <h1 id="head">Opening the tank…</h1>
       <p id="sub"></p>
-      <div class="row"><button class="go" id="rec" data-t="rec" hidden></button><button id="herdAdd" data-t="herdAdd" hidden></button><button class="go" id="add" data-t="addBull">Add a bull</button><button id="demoOn" data-t="demoOn">Show me an example</button></div>
+      <div class="row"><button class="go" id="rec" data-t="rec" hidden></button><button id="herdAdd" data-t="herdAdd" hidden></button><button class="go" id="add" data-t="addBull">Add a bull</button><button id="dcAdd" data-t="dcT" hidden></button><button id="demoOn" data-t="demoOn">Show me an example</button></div>
     </div>
     <div class="figs" id="figs"></div>
   </div>
@@ -166,14 +171,29 @@ footer{padding-block:28px 90px}
 <dialog id="herdDlg" style="width:min(640px,calc(100vw - 28px))"><form id="herdForm"><h2 data-t="herdAdd"></h2><p class="sm" data-t="herdH"></p>
   <label><span data-t="herdL"></span><textarea id="h-text" spellcheck="false" placeholder="4021, 10/3/2026, 12/10/2026&#10;4035, 2/14/2026, 5/20/2026, P&#10;H118, , 12/1/2026"></textarea></label><p class="sm" id="h-say" role="status" style="margin-top:8px"></p>
   <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" id="h-go" data-t="save"></button></div></form></dialog>
+<dialog id="dcDlg" style="width:min(680px,calc(100vw - 28px))"><form id="dcForm"><h2 data-t="dcT"></h2><p class="sm" data-t="dcH"></p>
+  <details><summary data-t="dcHow"></summary><ol><li data-t="dcS1"></li><li><code>EVENTS ID LACT FDAT RPRO \2SI</code></li><li data-t="dcS2"></li><li data-t="dcS3"></li></ol><p class="sm" style="margin-top:8px"><span data-t="dcS4"></span> <code>LIST ID LACT FDAT HDAT TBRD LSIR RPRO</code></p></details>
+  <label><span data-t="dcF"></span><input id="dcFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain"></label>
+  <p id="dcMsg" role="status" style="margin-top:10px"></p>
+  <div id="dcOut" hidden><p id="dcSum"></p><p id="dcTake" class="sm"></p><p id="dcWarn"></p>
+    <div id="dcSires"></div>
+    <details id="dcColD"><summary data-t="dcC"></summary><div id="dcCols"></div></details></div>
+  <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" id="dcGo" data-t="dcGo"></button></div></form></dialog>
 
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const p1=(n,a,b)=>n===1?a:b;
+const p1=(n,a,b)=>+n===1?a:b;
 const T={
-en:{tabS:'Semen',tabR:'Reproduction',rec:'Record',herdAdd:'Add animals',addNum:'Add animal number',prT:'21-day pregnancy rate',prH:'Cows 60 or more days in milk and not pregnant, in each 21 days. The last two periods are still waiting on preg checks.',prP:'Became pregnant',prB:'Were bred',crT:'Conception rate',crH:'Breedings in the last 12 months that ended in a pregnancy, out of those with a result.',findT:'Find an animal',fNum1:'Animal number',
+en:{dcT:'Import from DairyComp',dcH:'Pick a report file saved from DairyComp. You can import the same animals again any time: what is already here is not added twice. Nothing is changed in DairyComp. A straw already taken out here with the same animal number and date is not counted twice, but one without a number is, so stop tapping straws for breedings you import.',dcHow:'How to make the file',
+ dcS1:'In DairyComp, type this on the command line:',dcS2:'Choose the events FRESH, BRED, PREG, OPEN, ABORT, SOLD and DIED. Go back 15 months the first time, and at least 60 days after that.',dcS3:'Save the report with the spreadsheet or disk icon, as a .csv file.',dcS4:'A list with one line per cow works too, but gives less history:',
+ dcF:'Report file (.csv)',dcC:'Columns found in the file',dcGo:'Import',dcXls:'This is an Excel file. In Excel, choose Save As, CSV, then pick that file.',dcBad:'No animals could be read from this file. Check the columns below.',dcNeed:'Choose the column for the animal ID, and either Event and Date, or the calving, breeding or repro status columns.',dcWait:'Still loading what is saved. Try again in a moment.',dcNo:'This file could not be read.',
+ dcCol:{id:'Animal ID',lact:'Lactation',fdat:'Fresh (calving) date',rpro:'Repro status',ev:'Event',date:'Event date',rem:'Remark (bull used)',bred:'Last breeding date',tb:'Times bred',sire:'Last service sire'},none:'Not in the file',
+ dcSum:(a,n)=>`${a} ${p1(a,'animal','animals')}, ${n} new or changed.`,dcEv:(b,p,c)=>` ${b} breedings, ${p} preg check results, ${c} calvings.`,dcTake:n=>n>0?`Straws that will come out of the tank: ${n}. These are breedings dated after your last tank count of each bull.`:'No straws will come out of the tank. Breedings on or before the day of a bull’s last tank count are already in that count.',
+ dcSkip:n=>`${n} ${p1(n,'line was','lines were')} skipped because the ID or date could not be read. `,dcLact:'There is no lactation column, so animals with no calving are counted as heifers. ',dcSire:'There is no bull column, so no straws will be taken out. ',dcUnk:n=>`${n} ${p1(n,'line has','lines have')} a repro status this page does not know. `,
+ dcMap:'Match the bulls',dcMapH:'These names are in the file but not in your tank. Match them once and it is remembered.',dcLater:'Choose later',dcOut:x=>`Not in this tank: ${x}`,dcSave:(a,b)=>`Saving ${a} of ${b}…`,dcDone:n=>`DairyComp: ${n} ${p1(n,'animal','animals')} updated`,dcSame:'Everything in this file is already here.',dcLast:d=>`Last DairyComp import: ${d}`,
+ tabS:'Semen',tabR:'Reproduction',rec:'Record',herdAdd:'Add animals',addNum:'Add animal number',prT:'21-day pregnancy rate',prH:'Cows 60 or more days in milk and not pregnant, in each 21 days. The last two periods are still waiting on preg checks.',prP:'Became pregnant',prB:'Were bred',crT:'Conception rate',crH:'Breedings in the last 12 months that ended in a pregnancy, out of those with a result.',findT:'Find an animal',fNum1:'Animal number',
  evK:'What happened',kBred:'Bred',kPreg:'Preg check: pregnant',kOpen:'Preg check: open',kCalved:'Calved',kGone:'Sold or died',evN:'Animal number (several: put commas between)',evBull:'Bull',otherB:'Not from this tank',evTake:'Takes 1 straw out of the tank for each animal.',
  herdH:'One animal per line: number, last calving date, last breeding date, and P if she is pregnant. You can paste these columns from a spreadsheet. Leave the calving date blank for a heifer. Dates are month/day/year.',herdL:'Animals',herdOk:n=>`${n} ${p1(n,'animal','animals')} ready to save.`,herdBad:l=>` Fix line ${l}.`,herdGo:(a,b)=>`Saving ${a} of ${b}…`,herdDone:n=>`${n} ${p1(n,'animal','animals')} added`,
  rEmpty:'No animals yet',rEmptySub:'Add your cows and heifers with their last calving and breeding dates. This tab then shows who to preg check and who is due to calve.',rHead:c=>c?`${c} to preg check`:'Nobody to preg check today',rSub:c=>`${c} due to calve in the next 21 days.`,
@@ -202,7 +222,14 @@ en:{tabS:'Semen',tabR:'Reproduction',rec:'Record',herdAdd:'Add animals',addNum:'
  asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…'},
-es:{tabS:'Semen',tabR:'Reproducción',rec:'Registrar',herdAdd:'Añadir animales',addNum:'Poner número',prT:'Tasa de preñez de 21 días',prH:'Vacas con 60 o más días en leche y sin preñar, en cada 21 días. Los dos últimos periodos aún esperan chequeos.',prP:'Quedaron preñadas',prB:'Fueron inseminadas',crT:'Tasa de concepción',crH:'Inseminaciones de los últimos 12 meses que terminaron en preñez, de las que ya tienen resultado.',findT:'Buscar un animal',fNum1:'Número del animal',
+es:{dcT:'Importar de DairyComp',dcH:'Elige un reporte guardado de DairyComp. Puedes importar los mismos animales otra vez: lo que ya está no se añade dos veces. En DairyComp no se cambia nada. Una pajilla ya sacada aquí con el mismo animal y fecha no se cuenta dos veces, pero una sin número sí; no toques pajillas de inseminaciones que vas a importar.',dcHow:'Cómo hacer el archivo',
+ dcS1:'En DairyComp, escribe esto en la línea de comandos:',dcS2:'Elige los eventos FRESH, BRED, PREG, OPEN, ABORT, SOLD y DIED. La primera vez, 15 meses atrás; después, al menos 60 días.',dcS3:'Guarda el reporte con el icono de hoja de cálculo o de disco, como archivo .csv.',dcS4:'También sirve una lista con una línea por vaca, pero trae menos historia:',
+ dcF:'Archivo del reporte (.csv)',dcC:'Columnas del archivo',dcGo:'Importar',dcXls:'Es un archivo de Excel. En Excel, elige Guardar como, CSV, y luego escoge ese archivo.',dcBad:'No se pudo leer ningún animal. Revisa las columnas de abajo.',dcNeed:'Elige la columna del número de animal, y Evento y Fecha, o las de parto, inseminación o estado reproductivo.',dcWait:'Aún se está cargando lo guardado. Inténtalo en un momento.',dcNo:'No se pudo leer este archivo.',
+ dcCol:{id:'Número de animal',lact:'Lactancia',fdat:'Fecha de parto',rpro:'Estado reproductivo',ev:'Evento',date:'Fecha del evento',rem:'Remark (toro usado)',bred:'Última inseminación',tb:'Veces inseminada',sire:'Último toro usado'},none:'No está en el archivo',
+ dcSum:(a,n)=>`${a} ${p1(a,'animal','animales')}, ${n} con cambios.`,dcEv:(b,p,c)=>` ${b} inseminaciones, ${p} resultados de chequeo, ${c} partos.`,dcTake:n=>n>0?`Pajillas que saldrán del tanque: ${n}. Son inseminaciones posteriores al último conteo de cada toro.`:'No saldrá ninguna pajilla del tanque. Las inseminaciones hasta el día del último conteo de un toro ya están en ese conteo.',
+ dcSkip:n=>`Se ${p1(n,'saltó','saltaron')} ${n} ${p1(n,'línea','líneas')} sin número o fecha legible. `,dcLact:'No hay columna de lactancia; los animales sin parto cuentan como vaquillas. ',dcSire:'No hay columna de toro; no se sacarán pajillas. ',dcUnk:n=>`${n} ${p1(n,'línea tiene','líneas tienen')} un estado reproductivo desconocido. `,
+ dcMap:'Relaciona los toros',dcMapH:'Estos nombres están en el archivo pero no en tu tanque. Relaciónalos una vez y se recuerda.',dcLater:'Elegir después',dcOut:x=>`No es de este tanque: ${x}`,dcSave:(a,b)=>`Guardando ${a} de ${b}…`,dcDone:n=>`DairyComp: ${n} ${p1(n,'animal actualizado','animales actualizados')}`,dcSame:'Todo lo de este archivo ya está aquí.',dcLast:d=>`Última importación de DairyComp: ${d}`,
+ tabS:'Semen',tabR:'Reproducción',rec:'Registrar',herdAdd:'Añadir animales',addNum:'Poner número',prT:'Tasa de preñez de 21 días',prH:'Vacas con 60 o más días en leche y sin preñar, en cada 21 días. Los dos últimos periodos aún esperan chequeos.',prP:'Quedaron preñadas',prB:'Fueron inseminadas',crT:'Tasa de concepción',crH:'Inseminaciones de los últimos 12 meses que terminaron en preñez, de las que ya tienen resultado.',findT:'Buscar un animal',fNum1:'Número del animal',
  evK:'Qué pasó',kBred:'Inseminada',kPreg:'Chequeo: preñada',kOpen:'Chequeo: vacía',kCalved:'Parió',kGone:'Vendida o muerta',evN:'Número del animal (varios: separa con comas)',evBull:'Toro',otherB:'No es de este tanque',evTake:'Saca 1 pajilla del tanque por cada animal.',
  herdH:'Un animal por línea: número, fecha del último parto, fecha de la última inseminación, y P si está preñada. Puedes pegar estas columnas desde una hoja de cálculo. Deja vacío el parto si es vaquilla. Las fechas van mes/día/año.',herdL:'Animales',herdOk:n=>`${n} ${p1(n,'animal listo','animales listos')} para guardar.`,herdBad:l=>` Corrige la línea ${l}.`,herdGo:(a,b)=>`Guardando ${a} de ${b}…`,herdDone:n=>`${n} ${p1(n,'animal añadido','animales añadidos')}`,
  rEmpty:'Aún no hay animales',rEmptySub:'Añade tus vacas y vaquillas con su último parto y su última inseminación. Aquí verás a quién chequear y quién va a parir.',rHead:c=>c?`${c} por chequear`:'Nada que chequear hoy',rSub:c=>`${c} por parir en los próximos 21 días.`,
@@ -236,7 +263,7 @@ const L=()=>T[lang];
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
-let tab=location.hash==='#repro'?'repro':'semen',repro=[],undoL=[],openL={},rani='',times=0,prAt=null;
+let tab=location.hash==='#repro'?'repro':'semen',repro=[],dcD=[],sires=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
 let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
 // ---- example, kept in this tab only
@@ -253,11 +280,24 @@ function example(){
       const x=b[heif?(r()<.75?0:2):Math.floor(r()*5)],hit=r()<(heif?.58:.39);ev(no,'bred',go,{bull:x.id,name:x.name,type:x.type,group:cow?'cow':'heifer'});
       if(!hit){if(r()<.45){go+=21+Math.floor(r()*3);continue}const c=go+33+Math.floor(r()*7);ev(no,'open',c);go=c+2+Math.floor(r()*9);continue}
       ev(no,'preg',go+33+Math.floor(r()*7));const cv=go+277+Math.floor(r()*6);if(cv>0)break;ev(no,'calved',cv);cow=true;go=cv+58+Math.floor(r()*22)}}
-  return{bulls:b,moves:m,repro:R};
+  return{bulls:b,moves:m,repro:R,dc:[],sires:[]};
 }
-const src=()=>demo||{bulls,moves,repro};
+const src=()=>demo||{bulls,moves,repro,dc:dcD,sires};
+// ---- DairyComp data: dc/{bucket} = {a:{[animal]:{ev:[...],from}}}. Straws used there are worked out, never stored twice
+const norm=x=>String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,''),sk=x=>norm(x).replace(/^0+/,'');
+function sireOf(){const {bulls:bs,sires:ss}=src(),M=Object.fromEntries((ss||[]).map(x=>[x.id,x])),B=Object.fromEntries(bs.map(b=>[b.id,b])),c={};
+  return x=>{const k=sk(x);if(!k)return{};if(c[k])return c[k];const m=M[k],b=m&&m.bull?B[m.bull]:m?null:bs.find(b=>sk(b.code)===k||sk(b.name)===k);return c[k]=b?{bull:b,name:b.name,type:b.type||'conv'}:{name:String(x),type:m&&m.type||undefined,known:!!m}}}
+function dcAnimals(){const o=[];(src().dc||[]).forEach(d=>{if(d.a)for(const[no,v]of Object.entries(d.a))o.push([no,v])});return o}
+function dcMoves(){
+  const an=dcAnimals();if(!an.length)return[];const {moves:ms,repro:rs}=src(),of=sireOf(),had=new Set(),cnt={},out=[];
+  ms.forEach(m=>{if(m.kind==='used'&&m.cow)nums(m.cow).forEach(a=>had.add(a+'|'+m.date));if(m.kind==='count'&&(!cnt[m.bull]||m.date<cnt[m.bull]))cnt[m.bull]=m.date});
+  (rs||[]).forEach(e=>{if(e.kind==='bred')had.add(key(e.animal)+'|'+e.date)});
+  an.forEach(([no,v])=>v.ev.forEach(e=>{if(e.k!=='bred'||!e.s||had.has(no+'|'+e.d))return;const r=of(e.s);if(!r.bull||(e.o&&(e.done||!(e.d>(cnt[r.bull.id]||'')))))return;
+    out.push({id:'dc:'+no+':'+e.d,bull:r.bull.id,name:r.name,type:r.type,kind:'used',n:1,date:e.d,at:0,who:'DairyComp',cow:no,animal:e.g,dc:1})}));
+  return out;
+}
 function stats(){
-  const {bulls:bs,moves:ms}=src(),t=today,from=day(-29);
+  const bs=src().bulls,ms=src().moves.concat(dcMoves()),t=today,from=day(-29);
   const valid=ms.filter(m=>m.date<=t&&isFinite(m.n)),us=valid.filter(m=>m.kind==='used');
   const first=us.reduce((a,m)=>!a||m.date<a?m.date:a,''),win=first?Math.min(30,Math.max(7,gap(first,t)+1)):30;
   const rows=bs.map(b=>{
@@ -267,15 +307,15 @@ function stats(){
   }).sort((a,b)=>(b.on<=0)-(a.on<=0)||(a.days??1e9)-(b.days??1e9)||a.on-b.on);
   return{rows,us,valid};
 }
-const live=()=>demo||(ok&&db&&got.b&&got.m);
+const live=()=>demo||(ok&&db&&got.b&&got.m&&got.d&&got.s);
 
 function paint(){
   if(bulk)return;
   const t=L();document.documentElement.lang=lang;$('lang').textContent=t.other;$('lang').lang=lang==='en'?'es':'en';
   document.querySelectorAll('[data-t]').forEach(e=>{if(!e.classList.contains('arm'))e.textContent=t[e.dataset.t]});
   const m=demo?t.demo:note?t[note]:'';$('msg').hidden=!m;$('msgText').textContent=m;$('demoOff').hidden=!demo;
-  const ready=demo||(got.b&&got.m),{rows,us,valid}=ready?stats():{rows:[],us:[],valid:[]},low=rows.filter(r=>r.low);
-  $('add').hidden=!live();$('demoOn').hidden=!!(demo||rows.length);$('main').hidden=!rows.length;
+  const ready=demo||(got.b&&got.m&&got.d&&got.s),{rows,us,valid}=ready?stats():{rows:[],us:[],valid:[]},low=rows.filter(r=>r.low);
+  $('add').hidden=!live();$('dcAdd').hidden=!(live()&&(demo||got.r));$('demoOn').hidden=!!(demo||rows.length);$('main').hidden=!rows.length;
   if(!ready)$('head').textContent=note==='noDb'||note==='load'?t.name:t.slow;
   else if(!rows.length){$('head').textContent=t.empty;$('sub').textContent=t.emptySub}
   else{$('head').textContent=!low.length?t.noneOrder:low.length===1?t.order1(low[0].name):t.orderN(low[0].name,low.length-1);
@@ -294,7 +334,7 @@ function paint(){
   usage(rows,us);
   // log
   const nm=Object.fromEntries(rows.map(r=>[r.id,r.name])),lg=valid.filter(m=>nm[m.bull]||m.name).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
-  $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull]||m.name)}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),[t.word[m.animal],m.cow].filter(Boolean).join(' '),m.who].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
+  $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull]||m.name)}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),[t.word[m.animal],m.cow].filter(Boolean).join(' '),m.who].filter(Boolean).join(' · '))}</small></div>${can&&!m.dc?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
   $('older').hidden=lg.length<=shown;
   paintRepro(rows,ready);
 }
@@ -347,19 +387,19 @@ function herd(){
   (rs||[]).forEach(e=>{const a=key(e.animal),x={at:e.at,ref:['repro',e.id],who:e.who};
     if(e.kind==='start'){const o={...x,start:1,since:e.date};if(e.calved)add(a,{...o,k:'calved',date:e.calved});if(e.bred)add(a,{...o,k:'bred',date:e.bred,group:e.group,done:!!e.preg});if(e.preg)add(a,{...o,k:'preg',date:e.bred||e.date,shown:e.date,force:1});if(!e.calved&&!e.bred&&!e.preg)add(a,{...o,k:'new',date:e.date})}
     else if(e.kind in RK){const b=B[e.bull]||e;add(a,{...x,k:e.kind,date:e.date,group:e.group,bull:b.name,type:b.type})}});
+  const of=sireOf(),F={};dcAnimals().forEach(([a,v])=>{if(v.from)F[a]=v.from;v.ev.forEach(e=>{const r=e.k==='bred'?of(e.s):{};add(a,{k:e.k,date:e.d,at:0,group:e.g,bull:r.name,type:r.type,who:'DairyComp',tb:e.tb,part:e.part,start:e.o,done:e.done,force:e.f,shown:e.sh,since:e.since})})});
   return Object.entries(H).map(([no,ev])=>{
     ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:rk(a)-rk(b)||a.at-b.at);
     const h={no,ev,group:'heifer',calved:null,conc:null,preg:false,gone:null,svc:[],all:[],calvings:[],spans:[],unk:false,since:ev.reduce((a,e)=>{const d=e.since||e.date;return e.since?(a.s=!a.s||d>a.s?d:a.s,a):(a.e=a.e||d,a)},{})};
-    h.since=h.since.s||h.since.e;
+    h.since=F[no]||h.since.s||h.since.e;h.n=0;
     const end=d=>{const p=h.spans[h.spans.length-1];if(p&&!p[1])p[1]=d};
-    ev.forEach(e=>{const last=h.svc[h.svc.length-1];
+    ev.forEach(e=>{const last=h.svc[h.svc.length-1];if(!h.calved&&e.group)h.group=e.group;
       if(e.k==='calved'){if(h.calved===e.date)return;if(!h.preg&&last&&!last.res&&Math.abs(gap(last.date,e.date)-GEST)<=20){last.res='preg';last.open=h.calved?gap(h.calved,last.date):null;h.spans.push([last.date,null])}
-        end(e.date);h.svc.forEach(v=>v.res=v.res||'open');Object.assign(h,{group:'cow',calved:e.date,conc:null,preg:false,svc:[],unk:false});h.calvings.push(e.date)}
-      else if(e.k==='bred'){if(!h.calved&&e.group)h.group=e.group;
-        if(h.preg){end(e.date);h.preg=false;h.conc=null}
-        else if(last&&!last.res&&gap(last.date,e.date)<=3){if(!last.start){last.date=e.date;last.bull=e.bull;last.type=e.type}return}
-        h.svc.forEach(v=>v.res=v.res||'open');if(e.start)h.unk=true;
-        const v={date:e.date,bull:e.bull,type:e.type,group:h.group,start:e.start,skip:e.done,res:null,no:h.unk?null:h.svc.length+1,dim:h.calved?gap(h.calved,e.date):null};h.svc.push(v);h.all.push(v)}
+        end(e.date);h.svc.forEach(v=>v.res=v.res||'open');Object.assign(h,{group:'cow',calved:e.date,conc:null,preg:false,svc:[],unk:!!e.part,n:0});h.calvings.push(e.date)}
+      else if(e.k==='bred'){if(h.preg){end(e.date);h.preg=false;h.conc=null}
+        else if(last&&!last.res&&gap(last.date,e.date)<=3){if(!last.start){last.date=e.date;last.bull=e.bull||last.bull;last.type=e.type||last.type}return}
+        h.svc.forEach(v=>v.res=v.res||'open');if(e.tb)h.unk=false;else if(e.start||(!h.calved&&h.group==='cow'))h.unk=true;h.n=e.tb||h.n+1;
+        const v={date:e.date,bull:e.bull,type:e.type,group:h.group,start:e.start,skip:e.done,res:null,no:h.unk?null:h.n,dim:h.calved?gap(h.calved,e.date):null};h.svc.push(v);h.all.push(v)}
       else if(e.k==='preg'){if(h.preg)return;h.preg=true;const v=[...h.svc].reverse().find(v=>!v.res&&(e.force||gap(v.date,e.date)>=25));h.conc=v?v.date:null;if(v){v.res='preg';v.open=v.dim}h.spans.push([h.conc||e.date,null])}
       else if(e.k==='open'){if(h.preg){end(e.date);h.preg=false;h.conc=null}h.svc.forEach(v=>{if(!v.res&&gap(v.date,e.date)>=25)v.res='open'})}
       else if(e.k==='gone')h.gone=e.date});
@@ -387,7 +427,7 @@ function paintRepro(rows,ready){
   const hs=herd(),s=rs0=rstats(hs),none=src().moves.filter(m=>m.kind==='used'&&!m.cow&&m.date>=day(-29)&&m.date<=today).reduce((a,m)=>a+ +m.n,0);
   $('demoOn').hidden=!!(demo||hs.length);$('noNum').hidden=!!demo||!none;$('noNum').textContent=none?t.noNum(none):'';
   if(!hs.length){$('head').textContent=t.rEmpty;$('sub').textContent=t.rEmptySub;return}
-  $('rmain').hidden=false;$('head').textContent=t.rHead(s.check.length);$('sub').textContent=t.rSub(s.calve.length);
+  $('rmain').hidden=false;$('head').textContent=t.rHead(s.check.length);const la=(src().dc||[]).find(d=>d.id==='last');$('sub').textContent=t.rSub(s.calve.length)+(la&&la.date?' '+t.dcLast(fd(la.date))+'.':'');
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–',good=s.res.filter(v=>v.res==='preg').length,pg=s.cows.filter(h=>h.preg).length,hp=s.hf.filter(h=>h.preg).length;
   $('figs').innerHTML=[[s.pr?pc(...s.pr):'–',t.fPR],[pc(good,s.res.length),t.fCR],[pc(pg,s.cows.length),t.fPg]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
   // lists
@@ -405,8 +445,8 @@ function paintRepro(rows,ready){
   const tb=[[t.crWho,grp(s.res.filter(v=>!times||(v.no&&cap(v.no)===times)),[['heifer',t.anis[1]],['cow',t.anis[2]]],v=>v.group==='cow'?'cow':'heifer')],[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vg,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&cap(v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
   $('cr').innerHTML=s.res.length?`<div class="two">${tb.filter(x=>x[1].length).map(([n,r])=>`<div><h3 class="h3">${n}</h3>${r.map(([l,a,b])=>`<div class="ub"><span>${esc(l)}</span><div><i class="pl" style="width:${a/b*100}%"></i></div><b>${pc(a,b)}</b><p class="sm">${t.of(a,b)}</p></div>`).join('')}</div>`).join('')}</div>`:`<p>${t.crNone}</p>`;
   $('times').innerHTML=t.tbs.map((x,i)=>`<button data-times="${i}" aria-pressed="${times===i}">${x}</button>`).join('');
-  const tl=s.live.filter(h=>h.svc.length&&(!rani||h.group===rani)&&(!times||cap(h.svc.length)===times)).sort((a,b)=>b.svc.length-a.svc.length||a.preg-b.preg||(b.dim??-1)-(a.dim??-1)||(a.no<b.no?-1:1)),tm=openL.times?tl.length:10;
-  $('tbList').innerHTML=`<h3 class="h3">${t.tbT} (${tl.length})</h3><p class="sm">${t.tbH}</p><ul>${tl.slice(0,tm).map(h=>`<li><div><strong>${esc(h.no)}</strong><small>${[who(h),h.preg?t.stPreg:h.wait?t.stBred:t.stOpen,h.dim!==null?t.dim(h.dim):''].filter(Boolean).join(' · ')}</small></div><b>${t.tbN(h.svc.length,h.unk)}</b></li>`).join('')||`<li>${t.nobody}</li>`}</ul>${tl.length>tm?`<button class="txt" data-more="times">${t.more(tl.length)}</button>`:''}`;
+  const tl=s.live.filter(h=>h.svc.length&&(!rani||h.group===rani)&&(!times||cap(h.n)===times)).sort((a,b)=>b.n-a.n||a.preg-b.preg||(b.dim??-1)-(a.dim??-1)||(a.no<b.no?-1:1)),tm=openL.times?tl.length:10;
+  $('tbList').innerHTML=`<h3 class="h3">${t.tbT} (${tl.length})</h3><p class="sm">${t.tbH}</p><ul>${tl.slice(0,tm).map(h=>`<li><div><strong>${esc(h.no)}</strong><small>${[who(h),h.preg?t.stPreg:h.wait?t.stBred:t.stOpen,h.dim!==null?t.dim(h.dim):''].filter(Boolean).join(' · ')}</small></div><b>${t.tbN(h.n,h.unk)}</b></li>`).join('')||`<li>${t.nobody}</li>`}</ul>${tl.length>tm?`<button class="txt" data-more="times">${t.more(tl.length)}</button>`:''}`;
   findPaint(hs,can);
 }
 function prChart(){
@@ -425,14 +465,14 @@ function findPaint(hs,can){
   const t=L(),q=key($('find').value),h=q&&(hs||herd()).find(h=>h.no===q);$('fEv').innerHTML='';if(!h){$('fSay').textContent=q?t.fNot:'';return}
   $('fSay').textContent=[h.group==='cow'?t.cowW:t.heifer,h.gone?t.stGone:h.preg?t.stPreg:h.wait?t.stBred:t.stOpen,h.dim!==null&&!h.gone?t.dim(h.dim):'',h.due&&!h.gone?t.dueOn(fd(h.due)):''].filter(Boolean).join(' · ');
   const W={bred:t.kBred,preg:t.kPreg,open:t.kOpen,calved:t.kCalved,gone:t.kGone,new:t.herdAdd};
-  $('fEv').innerHTML=[...h.ev].reverse().map(e=>`<li><div>${W[e.k]}${e.bull?', '+esc(e.bull):''}<small class="sm" style="display:block">${esc([fd(e.shown||e.date,{month:'short',day:'numeric',year:'numeric'}),e.who].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(e.ref[1])}" data-coll="${e.ref[0]}">${t.rm}</button>`:''}</li>`).join('');
+  $('fEv').innerHTML=[...h.ev].reverse().map(e=>`<li><div>${W[e.k]}${e.bull?', '+esc(e.bull):''}<small class="sm" style="display:block">${esc([fd(e.shown||e.date,{month:'short',day:'numeric',year:'numeric'}),e.who].filter(Boolean).join(' · '))}</small></div>${can&&e.ref?`<button class="txt" data-rm="${esc(e.ref[1])}" data-coll="${e.ref[0]}">${t.rm}</button>`:''}</li>`).join('');
 }
 const usageRO=new ResizeObserver(()=>{if(lastU&&$('chart').clientWidth!==usageRO.w){usageRO.w=$('chart').clientWidth;usage(...lastU)}});usageRO.observe($('chart'));
 const prRO=new ResizeObserver(()=>{const w=$('prc').clientWidth;if(w&&w!==prRO.w){prRO.w=w;prChart()}});prRO.observe($('prc'));
 // ---- saving
 async function put(coll,id,data){
   if(demo){const a=demo[coll],i=a.findIndex(x=>x.id===id);if(data===null)a.splice(i,1);else if(i<0)a.push({id,...data});else a[i]={id,...data};paint();return true}
-  try{const ref=db.collection(coll).doc(id);await(data===null?ref.delete():ref.set(data));if(note==='fail')note='';paint();return true}
+  try{const ref=db.collection(coll).doc(id);for(let i=0;;i++)try{await(data===null?ref.delete():ref.set(data));break}catch(e){if(i>3||!e||!/^(resource_exhausted|unavailable)$/.test(e.code))throw e;await new Promise(r=>setTimeout(r,600*2**i+Math.random()*300))}if(note==='fail')note='';paint();return true}
   catch(e){note=e&&e.code==='invalid_argument'?'ro':'fail';paint();return false}
 }
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -456,6 +496,83 @@ async function record(kind,list,date,o={}){
 }
 $('evForm').onsubmit=async e=>{e.preventDefault();const k=$('e-kind').value,list=nums($('e-num').value),d=$('e-date').value;if(!list.length||!d||d>today||d<'2000')return;
   const bull=src().bulls.find(b=>b.id===$('e-bull').value),old=swap;swap=null;$('evDlg').close();if(await record(k,list,d,{bull,group:$('e-ani').value})&&old)await put('moves',old,null)};
+// ---- DairyComp import
+const COL={id:['ID','COWID','COW','ANIMALID','ANIMAL','COWNUMBER','NUMBER'],lact:['LACT','LACTATION','LAC'],fdat:['FDAT','FRESHDATE','FRSHDATE','FRESHDT','CALVINGDATE','FRESH'],rpro:['RPRO','RC','REPRO','REPROCODE','REPROSTATUS'],
+  ev:['EVENT','EVENTS','EVT'],date:['DATE','EVENTDATE','EVDATE'],rem:['REMARK','REMARKS','REM','EVENTREMARK'],bred:['HDAT','BREDDATE','LASTBRED','LASTBREDDATE','LSTBRD','LSBRD','BRDDATE','HEATDATE'],tb:['TBRD','TIMESBRED'],sire:['LSIR','LSIRE','LASTSIRE','SERVICESIRE','LASTSERVICESIRE']};
+const EVK={FRESH:'calved',BRED:'bred',PREG:'preg',OPEN:'open',ABORT:'open',SOLD:'gone',DIED:'gone'};
+const RC={'0':'','1':'no','2':'no','3':'open','4':'bred','5':'preg','6':'preg','7':'gone','8':'skip',BLANK:'',NOBRED:'no',DNB:'no',FRESH:'no',OKOPEN:'open',OK:'open',OPEN:'open',BRED:'bred',PREG:'preg',PREGNANT:'preg',DRY:'preg',SLDDIE:'gone',SOLDDIED:'gone',SOLD:'gone',DIED:'gone',SLDDIED:'gone',BULLCAF:'skip',BULLCALF:'skip',BLCALF:'skip'};
+let dcF=null;
+function csv(x){
+  const head=x.split(/\r?\n/).slice(0,30).join('\n'),dl=[',','\t',';'].map(c=>[head.split(c).length,c]).sort((a,b)=>b[0]-a[0])[0][1],R=[];let r=[],c='',q=false;
+  for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h==='"'){if(x[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c.trim()){q=true;c=''}else if(h===dl){r.push(c.trim());c=''}else if(h==='\n'){r.push(c.trim());R.push(r);r=[];c=''}else if(h!=='\r')c+=h}
+  if(c||r.length){r.push(c.trim());R.push(r)}return R.filter(r=>r.some(Boolean));
+}
+const MON='JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC';
+function dd(x){x=String(x||'').trim();if(/^(|-+|0|\.|N\/?A|0?0\/0?0\/0*|0?1\/0?1\/1900)$/i.test(x))return'';const m=x.match(/^(\d\d?)[- ]([A-Za-z]{3})[a-z]*[- ,]+(\d{2,4})/);if(m){const i=MON.indexOf(m[2].toUpperCase());return i<0||i%3?null:pd(`${i/3+1}/${m[1]}/${m[3]}`)}return pd(x.split(/[ T]/)[0])}
+function dcRead(txt){const R=csv(txt),hit=r=>Object.fromEntries(Object.entries(COL).map(([k,a])=>[k,a.map(n=>r.findIndex(c=>norm(c)===n)).find(i=>i>=0)??-1]));
+  let h=R.slice(0,40).findIndex(r=>{const m=hit(r);return m.id>=0&&Object.values(m).filter(i=>i>=0).length>1});const found=h>=0;if(!found)h=Math.max(0,R.findIndex(r=>r.filter(Boolean).length>1));return R[h]?{head:R[h],rows:R.slice(h+1),map:hit(R[h]),found}:null}
+const bucket=a=>{let h=0;for(const c of a)h=(h*31+c.charCodeAt(0))%9973;return'b'+h%128};
+function dcPlan(){
+  const {rows,map:m,head}=dcF,g=(r,k)=>m[k]<0?'':String(r[m[k]]??'').trim(),isEv=m.ev>=0&&m.date>=0,P={ok:m.id>=0&&(isEv||m.fdat>=0||m.bred>=0||m.rpro>=0),skip:0,unk:0,n:0,bred:0,chk:0,calved:0,sires:{},isEv,writes:[],changed:0};
+  if(!P.ok)return P;
+  const old=Object.fromEntries(dcAnimals()),neu={},H=Object.fromEntries(herd().map(h=>[h.no,h])),seen=(s,n=1)=>{const k=sk(s);if(k)(P.sires[k]=P.sires[k]||{name:s,n:0}).n+=n},st=x=>{const v=RC[norm(x)];if(v===undefined&&x)P.unk++;return v||''};
+  const put1=(a,k,e)=>{if(!a.some(x=>x.k===e.k&&x.d===e.d))a.push(e)},clean=e=>Object.fromEntries(Object.entries(e).filter(([,v])=>v!==undefined&&v!==''&&v!==false&&v!==null));
+  const good=r=>{const a=key(g(r,'id'));return a.length<=20&&/\d/.test(a)&&norm(a)!==norm(head[m.id])?a:''};
+  if(isEv){
+    const A={},kinds=new Set();let min='',max='';
+    rows.forEach(r=>{if(norm(g(r,'ev'))===norm(head[m.ev]))return;const w=norm(g(r,'ev')),k=EVK[w],a=good(r),d=dd(g(r,'date'));if(!k&&a)return;if(!a||!k||!d){P.skip++;return}
+      const x=A[a]=A[a]||{ev:[],lact:null,fdat:'',rp:''};if(g(r,'lact')!==''&&isFinite(g(r,'lact')))x.lact=Math.max(x.lact??0,+g(r,'lact'));const f=dd(g(r,'fdat'));if(f&&f>x.fdat)x.fdat=f;if(g(r,'rpro'))x.rp=g(r,'rpro');
+      const s=k==='bred'?g(r,'rem').slice(0,40):'';put1(x.ev,0,{k,d,s,x:w==='ABORT'?'a':''});kinds.add(k+(w==='ABORT'?'a':''));if(!min||d<min)min=d;if(d>max)max=d});
+    for(const[a,x]of Object.entries(A)){
+      P.n++;if(x.fdat&&!x.ev.some(e=>e.k==='calved'&&e.d===x.fdat))x.ev.push({k:'calved',d:x.fdat,part:x.fdat<min?1:0});
+      const cv=x.ev.filter(e=>e.k==='calved').map(e=>e.d);
+      x.ev.forEach(e=>{if(e.k==='calved')return;if(e.k==='bred'){P.bred++;seen(e.s)}const later=cv.filter(c=>c>e.d).length;e.g=cv.some(c=>c<=e.d)?'cow':x.lact!==null?(x.lact-later>=1?'cow':'heifer'):H[a]&&H[a].calved&&H[a].calved<=e.d?'cow':'heifer'});
+      P.calved+=cv.length;P.chk+=x.ev.filter(e=>e.k==='preg'||e.k==='open').length;
+      const rp=st(x.rp),lastC=cv.sort().pop()||'';if(rp==='preg'){const seq=x.ev.filter(e=>e.d>=lastC&&['bred','preg','open'].includes(e.k)).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:rk(p)-rk(q)),l=seq.filter(e=>e.k!=='bred').pop();if(!l||l.k!=='preg'){const b=seq.filter(e=>e.k==='bred').pop();x.ev.push({k:'preg',d:b?b.d:lastC>min?lastC:min,f:1,sh:today,l:1})}}
+      const o=old[a],keep=(o?o.ev:[]).filter(e=>!(kinds.has(e.k+(e.x||''))&&e.d>=min&&(e.l||e.d<=max))&&!(e.f&&e.l)&&!(e.k==='new')&&!(e.k==='calved'&&e.part&&cv.includes(e.d)));
+      const ev=x.ev.slice();keep.forEach(e=>put1(ev,0,e));neu[a]={ev,from:o&&o.from&&o.from<min?o.from:min};
+    }
+  }else rows.forEach(r=>{
+    if(norm(g(r,'id'))===norm(head[m.id]))return;const a=good(r),f=dd(g(r,'fdat')),b0=dd(g(r,'bred'));if(!a||f===null||b0===null){P.skip++;return}
+    const s=st(g(r,'rpro')),tb=+g(r,'tb')||0,lact=g(r,'lact');if(s==='skip')return;P.n++;
+    const b=b0&&(!f||b0>f)&&(['bred','preg'].includes(s)||tb>0||m.rpro<0)?b0:'',grp=f||+lact>0?'cow':'heifer',si=g(r,'sire').slice(0,40),h=H[a],E=[];if(b){P.bred++;seen(si)}if(f)P.calved++;if(s==='preg'||s==='open')P.chk++;
+    if(!h){if(s==='gone')return;const kn=s==='preg'||(s==='open'&&b);if(f)E.push({k:'calved',d:f,since:today});if(b)E.push({k:'bred',d:b,s:si,g:grp,tb,o:1,done:kn?1:0,since:today});
+      if(s==='preg')E.push({k:'preg',d:b||today,f:1,sh:today,since:today});else if(s==='open'&&b)E.push({k:'open',d:today,since:today});if(!E.length)E.push({k:'new',d:today,g:grp,since:today})}
+    else{const nc=f&&(!h.calved||f>h.calved),lb=h.ev.filter(e=>e.k==='bred').map(e=>e.date).pop()||'',nb=b&&(!lb||(b>lb&&gap(lb,b)>3));if(nc)E.push({k:'calved',d:f});if(nb)E.push({k:'bred',d:b,s:si,g:grp,tb});
+      const pg=h.preg&&!nc&&!nb;if(s==='preg'&&!pg)E.push({k:'preg',d:today});if(s==='open'&&(pg||(h.wait&&!nc&&!nb&&gap(h.wait.date,today)>=25)))E.push({k:'open',d:today});if(s==='gone'&&!h.gone)E.push({k:'gone',d:today})}
+    if(E.length){const o=neu[a]||old[a],ev=(o?o.ev:[]).slice();E.forEach(e=>put1(ev,0,{...e,l:1}));neu[a]={ev,...(o&&o.from?{from:o.from}:{})}}
+  });
+  const D=Object.fromEntries((src().dc||[]).filter(d=>d.a).map(d=>[d.id,d.a])),T={},ord=e=>e.d+e.k;
+  for(const[a,v]of Object.entries(neu)){v.ev=v.ev.map(clean).sort((p,q)=>ord(p)<ord(q)?-1:1);const o=old[a],sig=x=>JSON.stringify(x.ev.map(e=>Object.entries(clean(e)).filter(([k])=>k!=='sh').sort().join()).sort())+(x.from||'');if(o&&sig(o)===sig(v))continue;P.changed++;const id=bucket(a);T[id]=T[id]||{...(D[id]||{})};T[id][a]=v}
+  P.writes=Object.entries(T).map(([id,a])=>[id,{a},D[id]?{a:D[id]}:null]);return P;
+}
+const picks={};
+function withDc(P,fn){const w=src(),d=w.dc,s=w.sires,m=Object.fromEntries(P.writes.map(x=>[x[0],{id:x[0],...x[1]}])),nd=[...d.filter(x=>!m[x.id]),...Object.values(m)],ns=[...s.filter(x=>!picks[x.id]),...Object.entries(picks).map(([id,v])=>({id,...v}))];
+  if(demo){demo.dc=nd;demo.sires=ns}else{dcD=nd;sires=ns}try{return fn()}finally{if(demo){demo.dc=d;demo.sires=s}else{dcD=d;sires=s}}}
+function dcPaint(){
+  const t=L(),F=dcF;$('dcOut').hidden=!F;$('dcGo').disabled=true;if(!F)return;
+  $('dcCols').innerHTML=Object.keys(COL).map(k=>`<label>${esc(t.dcCol[k])}<select data-col="${k}"><option value="-1">${esc(t.none)}</option>${F.head.map((h,i)=>`<option value="${i}" ${F.map[k]===i?'selected':''}>${esc(h||'('+(i+1)+')')}</option>`).join('')}</select></label>`).join('');
+  const P=F.plan=dcPlan();$('dcSires').innerHTML=$('dcTake').textContent=$('dcWarn').textContent='';
+  if(!P.ok||!P.n){$('dcSum').textContent=P.ok?t.dcBad:t.dcNeed;$('dcColD').open=true;return}
+  const of=sireOf(),un=Object.entries(P.sires).filter(([k,v])=>{const r=of(v.name);return!r.bull&&!r.known||picks[k]}).sort((a,b)=>b[1].n-a[1].n);
+  $('dcSum').textContent=(P.changed?t.dcSum(nf(P.n),nf(P.changed)):t.dcSame)+t.dcEv(nf(P.bred),nf(P.chk),nf(P.calved));dcTake();
+  $('dcWarn').textContent=(P.skip?t.dcSkip(nf(P.skip)):'')+(P.unk?t.dcUnk(nf(P.unk)):'')+(F.map.lact<0?t.dcLact:'')+(F.map[P.isEv?'rem':'sire']<0?t.dcSire:'');
+  const val=p=>p?p.bull||'type:'+p.type:'';
+  if(un.length)$('dcSires').innerHTML=`<h3 class="h3">${t.dcMap}</h3><p class="sm">${t.dcMapH}</p>`+un.map(([k,v])=>`<label><span>${esc(v.name)} <span class="sm">(${nf(v.n)})</span></span><select data-sire="${esc(k)}"><option value="">${t.dcLater}</option>${src().bulls.map(b=>`<option value="${esc(b.id)}" ${val(picks[k])===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${KS.map(x=>`<option value="type:${x}" ${val(picks[k])==='type:'+x?'selected':''}>${esc(t.dcOut(t[x]))}</option>`).join('')}</select></label>`).join('');
+  dcGo();
+}
+const dcGo=()=>{$('dcGo').disabled=!(dcF&&dcF.plan&&dcF.plan.n&&(dcF.plan.changed||Object.keys(picks).length))};
+function dcTake(){const sum=()=>stats().rows.reduce((a,r)=>a+r.on,0),a=sum(),b=withDc(dcF.plan,sum);$('dcTake').textContent=src().bulls.length?L().dcTake(a-b):''}
+$('dcAdd').onclick=()=>{dcF=null;for(const k in picks)delete picks[k];$('dcFile').value='';$('dcMsg').textContent='';dcPaint();$('dcDlg').showModal()};
+$('dcFile').onchange=async()=>{const f=$('dcFile').files[0];dcF=null;$('dcMsg').textContent='';for(const k in picks)delete picks[k];if(!f)return dcPaint();
+  try{const u=new Uint8Array(await f.arrayBuffer());if((u[0]===0x50&&u[1]===0x4b)||(u[0]===0xd0&&u[1]===0xcf))$('dcMsg').textContent=L().dcXls;else{let x;if(u[0]===0xff&&u[1]===0xfe)x=new TextDecoder('utf-16le').decode(u);else try{x=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{x=new TextDecoder('windows-1252').decode(u)}
+    dcF=dcRead(x.replace(/^\uFEFF/,''));if(!dcF)$('dcMsg').textContent=L().dcNo;else{$('dcColD').open=!dcF.found}}}catch{dcF=null;$('dcMsg').textContent=L().dcNo}dcPaint()};
+$('dcForm').onchange=e=>{const c=e.target.dataset.col,k=e.target.dataset.sire,v=e.target.value;if(c){dcF.map[c]=+v;dcPaint()}else if(k){if(!v)delete picks[k];else picks[k]=v.startsWith('type:')?{bull:null,type:v.slice(5)}:{bull:v,type:null};dcTake();dcGo()}};
+$('dcForm').onsubmit=async e=>{e.preventDefault();if(!dcF)return;if(!demo&&!(fresh.d&&fresh.r&&fresh.m)){$('dcMsg').textContent=L().dcWait;return}
+  const P=dcPlan(),W=[...Object.entries(picks).map(([k,v])=>{const o=src().sires.find(x=>x.id===k);return['sires',k,v,o?{bull:o.bull,type:o.type}:null]}),...P.writes.map(([id,d,o])=>['dc',id,d,o])];$('dcGo').disabled=true;const done=[];bulk=true;let ok2=true;
+  try{for(const[c,id,d,o]of W){$('dcMsg').textContent=L().dcSave(done.length+1,W.length);if(!await put(c,id,d)){ok2=false;break}done.push([c,id,o])}
+    if(ok2){const o=src().dc.find(d=>d.id==='last');if(await put('dc','last',{date:today,at:Date.now(),who:$('who').value.trim()}))done.push(['dc','last',o?{date:o.date,at:o.at,who:o.who}:null])}}finally{bulk=false}
+  paint();if(ok2){$('dcDlg').close();toast(L().dcDone(nf(P.changed)),done)}else{$('dcMsg').textContent=L().fail;$('dcGo').disabled=false}};
 // paste a herd: number, calved, bred, P
 const pd=x=>{x=(x||'').trim();if(!x)return'';let m=x.match(/^(\d{4})-(\d\d?)-(\d\d?)$/),y,a,b;if(m)[,y,a,b]=m;else if(m=x.match(/^(\d\d?)[\/-](\d\d?)[\/-](\d{4}|\d\d)$/))[,a,b,y]=m;else return null;
   y=+y<100?2000+ +y:+y;const d=new Date(y,a-1,+b,12);if(d.getMonth()!==a-1||y<2000)return null;const s=d.toLocaleDateString('en-CA');return s>today?null:s};
@@ -501,7 +618,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='one'){b.disabled=true;move(x,'used',1,today,'',b.dataset.w).finally(()=>{b.disabled=false})}else if(b.dataset.a==='edit')openBull(x);else openMove(x,b.dataset.a);
 });
 $('add').onclick=()=>openBull(null);$('demoOn').onclick=()=>{demo=example();paint()};$('demoOff').onclick=()=>{demo=null;$('toast').hidden=true;paint()};
-$('undo').onclick=async()=>{$('toast').hidden=true;const u=undoL;undoL=[];lastMove=null;for(const[c,i]of u)await put(c,i,null)};
+$('undo').onclick=async()=>{$('toast').hidden=true;const u=undoL;undoL=[];lastMove=null;bulk=u.length>9;try{for(const[c,i,d]of u)await put(c,i,d||null)}finally{if(bulk){bulk=false;paint()}}};
 $('addNum').onclick=()=>{const m=lastMove;$('toast').hidden=true;if(m)openEv('bred','',{swap:m.id,bull:m.b.id,group:m.animal,date:m.date})};
 $('rec').onclick=()=>openEv('bred');$('find').oninput=()=>findPaint(null,live()&&(demo||got.r));
 $('older').onclick=()=>{shown+=20;paint()};
@@ -513,9 +630,9 @@ paint();
 (async()=>{
   const c=window.claude;db=c&&c.use?await c.use('db'):null;if(!db){note='noDb';return paint()}
   const u=await c.use('user').catch(()=>null);if(u&&await u.can('data.write')===false){ok=false;note='ro'}
-  const bad=()=>{note='load';paint()},tm=setTimeout(()=>{if(!got.b||!got.m)bad()},10000);
-  const on=(n,k,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(s.docs.length||!s.metadata.fromCache)got[k]=1;if(got.b&&got.m){clearTimeout(tm);if(note==='load')note=''}paint()},bad);
-  on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);on('repro','r',v=>repro=v);
+  const bad=()=>{note='load';paint()},tm=setTimeout(()=>{if(!(got.b&&got.m&&got.d&&got.s))bad()},10000);
+  const on=(n,k,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(s.docs.length||!s.metadata.fromCache)got[k]=1;if(!s.metadata.fromCache)fresh[k]=1;if(got.b&&got.m&&got.d&&got.s){clearTimeout(tm);if(note==='load')note=''}paint()},bad);
+  on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);on('repro','r',v=>repro=v);on('dc','d',v=>dcD=v);on('sires','s',v=>sires=v);
 })();
 }
 </script>
