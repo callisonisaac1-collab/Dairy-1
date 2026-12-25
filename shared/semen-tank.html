@@ -47,6 +47,7 @@ button:disabled{opacity:.5}
 #prc{height:260px;margin-top:10px}#prc svg{display:block;width:100%;height:100%}#prc text{font-size:13px;fill:var(--mut)}#prc .tot{fill:var(--ink);font-weight:650}
 #prc .hit{fill:transparent;outline:none;cursor:pointer}#prc .hit:hover,#prc .hit:focus,#prc .hit.on{fill:var(--ink);fill-opacity:.08}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 0;background:var(--ink)}.sw.b{background:var(--bred);margin-left:16px}
+.todo.one{display:block;margin-top:32px}.todo.one ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.ub i.pl{background:var(--ink)}
 .note{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin-top:28px}
 textarea{display:block;width:100%;margin-top:4px;min-height:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,monospace;resize:vertical}
@@ -100,7 +101,7 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:end}
 .dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.dlg .sp{flex:1}
 footer{padding-block:28px 90px}
-@media(max-width:860px){.todo,.two{grid-template-columns:minmax(0,1fr)}.bull{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:1/-1;grid-row:2}.bull .use{grid-column:1/-1;justify-self:start}.bull .cnt{text-align:right}}
+@media(max-width:860px){.todo,.two,.todo.one ul{grid-template-columns:minmax(0,1fr)}.bull{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:1/-1;grid-row:2}.bull .use{grid-column:1/-1;justify-self:start}.bull .cnt{text-align:right}}
 @media(max-width:520px){.ub{grid-template-columns:108px minmax(0,1fr) 48px;gap:10px}.ub span:first-child{font-size:15px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.figs{gap:8px 22px}.figs b{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
 </style>
@@ -134,7 +135,7 @@ footer{padding-block:28px 90px}
   <p class="note" id="noNum" hidden></p>
   <section class="sec todo" id="todo"></section>
   <section class="sec"><h2 data-t="prT"></h2><p class="sm" data-t="prH"></p><p class="sm" style="margin-top:8px"><i class="sw"></i><span data-t="prP"></span><i class="sw b"></i><span data-t="prB"></span></p><div id="prc"></div><p id="prSay" role="status"></p><div class="nums" id="nums"></div></section>
-  <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div id="cr"></div></section>
+  <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div class="row"><span class="sm" id="tbL" data-t="tbL"></span><div class="seg" id="times" role="group" aria-labelledby="tbL"></div></div><div id="cr"></div><div class="todo one" id="tbList"></div></section>
   <section class="sec"><h2 data-t="findT"></h2><label><span data-t="fNum1"></span><input id="find" maxlength="20" autocomplete="off" style="max-width:260px"></label><p id="fSay" style="margin-top:12px"></p><ul id="fEv"></ul></section>
 </div></main>
 <footer class="band"><div class="in sm"><p id="how"></p></div></footer>
@@ -180,7 +181,7 @@ en:{tabS:'Semen',tabR:'Reproduction',rec:'Record',herdAdd:'Add animals',addNum:'
  lCheck:'Preg check',lBreed:'Breed',lDry:'Dry off',lCalve:'Calving soon',hCheck:'Bred 32 or more days ago, no result yet',hBreed:'Open, and cows past 60 days in milk',hDry:'60 days before calving, next 14 days',hCalve:'Next 21 days, 280 days after breeding',nobody:'Nobody right now.',more:n=>`Show all ${n}`,
  bPreg:'Pregnant',bOpen:'Open',bBreed:'Bred',bDry:'Dried off',bCalve:'Calved',bredOn:(d,n)=>`bred ${d}, ${n} days ago`,dim:n=>`${n} days in milk`,svc:n=>`${n} ${p1(n,'breeding','breedings')} so far`,noSvc:'not bred yet',dueOn:d=>`due ${d}`,dryOn:d=>`dry by ${d}`,lateBy:n=>`${n} ${p1(n,'day','days')} late`,
  nOpen:'average days open, pregnant cows',nSpc:'breedings per pregnancy',nFirst:'average days in milk at first breeding',nHeif:'of heifers pregnant',of:(a,b)=>`${a} of ${b}`,
- crWho:'Heifers and cows',crType:'Semen type',crNo:'Breeding number',crBull:'Bull',nos:['1st','2nd','3rd or later'],crNone:'No results yet. This fills in as preg checks are recorded.',prNone:'No results yet. This fills in after a few weeks of breedings and preg checks.',
+ crWho:'Heifers and cows',crType:'Semen type',crNo:'Breeding number',crBull:'Bull',nos:['1st','2nd','3rd','4th or later'],tbL:'Times bred',tbs:['Any','1','2','3','4 or more'],tbT:'Animals by times bred',tbH:'Most bred first. Counts start over after each calving.',tbN:(n,u)=>u?`bred at least ${n} ${p1(n,'time','times')}`:`bred ${n} ${p1(n,'time','times')}`,crNone:'No results yet. This fills in as preg checks are recorded.',prNone:'No results yet. This fills in after a few weeks of breedings and preg checks.',
  prSay:(a,z,e,b,p)=>`${a} to ${z}: ${e} cows to breed, ${b} bred (${Math.round(b/e*100)}%)`+(p===null?', preg checks still to come.':`, ${p} pregnant (${Math.round(p/e*100)}%).`),prZero:(a,z)=>`${a} to ${z}: no cows to breed.`,
  noNum:n=>`${n} ${p1(n,'straw','straws')} used in the last 30 days ${p1(n,'has','have')} no animal number, so ${p1(n,'it is','they are')} not counted on this tab. After tapping a straw out, tap “Add animal number”.`,
  fNot:'No animal with that number.',stGone:'Sold or died',stPreg:'Pregnant',stBred:'Bred, waiting for preg check',stOpen:'Open',stDry:'dry',
@@ -209,7 +210,7 @@ es:{tabS:'Semen',tabR:'Reproducción',rec:'Registrar',herdAdd:'Añadir animales'
  lCheck:'Chequeo de preñez',lBreed:'Inseminar',lDry:'Secar',lCalve:'Próximos partos',hCheck:'Inseminadas hace 32 días o más, sin resultado',hBreed:'Vacías, y vacas con más de 60 días en leche',hDry:'60 días antes del parto, próximos 14 días',hCalve:'Próximos 21 días, 280 días tras inseminar',nobody:'Nadie por ahora.',more:n=>`Ver las ${n}`,
  bPreg:'Preñada',bOpen:'Vacía',bBreed:'Inseminada',bDry:'Secada',bCalve:'Parió',bredOn:(d,n)=>`inseminada ${d}, hace ${n} días`,dim:n=>`${n} días en leche`,svc:n=>`${n} ${p1(n,'inseminación','inseminaciones')}`,noSvc:'sin inseminar',dueOn:d=>`pare el ${d}`,dryOn:d=>`secar el ${d}`,lateBy:n=>`${n} ${p1(n,'día','días')} de atraso`,
  nOpen:'días abiertos en promedio, vacas preñadas',nSpc:'inseminaciones por preñez',nFirst:'días en leche a la primera inseminación, promedio',nHeif:'de las vaquillas preñadas',of:(a,b)=>`${a} de ${b}`,
- crWho:'Vaquillas y vacas',crType:'Tipo de semen',crNo:'Número de inseminación',crBull:'Toro',nos:['1ª','2ª','3ª o más'],crNone:'Aún no hay resultados. Se llena al registrar chequeos.',prNone:'Aún no hay resultados. Se llena tras unas semanas de inseminaciones y chequeos.',
+ crWho:'Vaquillas y vacas',crType:'Tipo de semen',crNo:'Número de inseminación',crBull:'Toro',nos:['1ª','2ª','3ª','4ª o más'],tbL:'Veces inseminada',tbs:['Todas','1','2','3','4 o más'],tbT:'Animales por veces inseminadas',tbH:'Primero las más inseminadas. La cuenta empieza de nuevo tras cada parto.',tbN:(n,u)=>u?`inseminada al menos ${n} ${p1(n,'vez','veces')}`:`inseminada ${n} ${p1(n,'vez','veces')}`,crNone:'Aún no hay resultados. Se llena al registrar chequeos.',prNone:'Aún no hay resultados. Se llena tras unas semanas de inseminaciones y chequeos.',
  prSay:(a,z,e,b,p)=>`${a} a ${z}: ${e} vacas por inseminar, ${b} inseminadas (${Math.round(b/e*100)}%)`+(p===null?', faltan chequeos.':`, ${p} preñadas (${Math.round(p/e*100)}%).`),prZero:(a,z)=>`${a} a ${z}: ninguna vaca por inseminar.`,
  noNum:n=>`${n} ${p1(n,'pajilla usada','pajillas usadas')} en los últimos 30 días no ${p1(n,'tiene','tienen')} número de animal y no ${p1(n,'cuenta','cuentan')} aquí. Después de sacar una pajilla, toca “Poner número”.`,
  fNot:'No hay animal con ese número.',stGone:'Vendida o muerta',stPreg:'Preñada',stBred:'Inseminada, falta chequeo',stOpen:'Vacía',stDry:'seca',
@@ -235,7 +236,7 @@ const L=()=>T[lang];
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
-let tab=location.hash==='#repro'?'repro':'semen',repro=[],undoL=[],openL={},rani='',prAt=null;
+let tab=location.hash==='#repro'?'repro':'semen',repro=[],undoL=[],openL={},rani='',times=0,prAt=null;
 let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
 // ---- example, kept in this tab only
@@ -404,9 +405,12 @@ function paintRepro(rows,ready){
   // conception
   $('rani').innerHTML=['','heifer','cow'].map((k,i)=>`<button data-rani="${k}" aria-pressed="${rani===k}">${t.anis[i]}</button>`).join('');
   const grp=(vs,ks,f)=>ks.map(([k,l])=>{const a=vs.filter(v=>f(v)===k);return[l,a.filter(v=>v.res==='preg').length,a.length]}).filter(x=>x[2]);
-  const vs=s.res.filter(v=>!rani||(v.group==='cow'?'cow':'heifer')===rani),bn=[...new Set(vs.map(v=>v.bull).filter(Boolean))];
-  const tb=[[t.crWho,grp(s.res,[['heifer',t.anis[1]],['cow',t.anis[2]]],v=>v.group==='cow'?'cow':'heifer')],[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vs,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&Math.min(3,v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
+  const cap=n=>Math.min(4,n),vg=s.res.filter(v=>!rani||(v.group==='cow'?'cow':'heifer')===rani),vs=vg.filter(v=>!times||(v.no&&cap(v.no)===times)),bn=[...new Set(vs.map(v=>v.bull).filter(Boolean))];
+  const tb=[[t.crWho,grp(s.res.filter(v=>!times||(v.no&&cap(v.no)===times)),[['heifer',t.anis[1]],['cow',t.anis[2]]],v=>v.group==='cow'?'cow':'heifer')],[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vg,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&cap(v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
   $('cr').innerHTML=s.res.length?`<div class="two">${tb.filter(x=>x[1].length).map(([n,r])=>`<div><h3 class="h3">${n}</h3>${r.map(([l,a,b])=>`<div class="ub"><span>${esc(l)}</span><div><i class="pl" style="width:${a/b*100}%"></i></div><b>${pc(a,b)}</b><p class="sm">${t.of(a,b)}</p></div>`).join('')}</div>`).join('')}</div>`:`<p>${t.crNone}</p>`;
+  $('times').innerHTML=t.tbs.map((x,i)=>`<button data-times="${i}" aria-pressed="${times===i}">${x}</button>`).join('');
+  const tl=s.live.filter(h=>h.svc.length&&(!rani||h.group===rani)&&(!times||cap(h.svc.length)===times)).sort((a,b)=>b.svc.length-a.svc.length||a.preg-b.preg||(b.dim??-1)-(a.dim??-1)||(a.no<b.no?-1:1)),tm=openL.times?tl.length:10;
+  $('tbList').innerHTML=`<h3 class="h3">${t.tbT} (${tl.length})</h3><p class="sm">${t.tbH}</p><ul>${tl.slice(0,tm).map(h=>`<li><div><strong>${esc(h.no)}</strong><small>${[who(h),h.preg?t.stPreg:h.wait?t.stBred:t.stOpen,h.dim!==null?t.dim(h.dim):''].filter(Boolean).join(' · ')}</small></div><b>${t.tbN(h.svc.length,h.unk)}</b></li>`).join('')||`<li>${t.nobody}</li>`}</ul>${tl.length>tm?`<button class="txt" data-more="times">${t.more(tl.length)}</button>`:''}`;
   findPaint(hs,can);
 }
 function prChart(){
@@ -494,6 +498,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.rm){if(arm(b,L().rmArm))put(b.dataset.coll||'moves',b.dataset.rm,null);return}
   if(b.dataset.tab){tab=b.dataset.tab;history.replaceState(null,'','#'+tab);return paint()}
   if(b.dataset.rani!==undefined){rani=b.dataset.rani;return paint()}
+  if(b.dataset.times){times=+b.dataset.times;return paint()}
   if(b.dataset.more){openL[b.dataset.more]=1;return paint()}
   if(b.dataset.ev){const k=b.dataset.ev,no=b.dataset.no;if(k==='bred')return openEv('bred',no);b.disabled=true;record(k,[no],today).finally(()=>{b.disabled=false});return}
   const x=b.dataset.a&&src().bulls.find(v=>v.id===b.dataset.id);if(!x)return;
