@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Semen tank</title>
-<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. English and Spanish. Straw inventory, AI breeding supplies tracker.">
+<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. A Reproduction tab lists animals to breed, preg check, dry off and calve, with pregnancy rate and conception rate. English and Spanish. Straw inventory, AI breeding, herd reproduction tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 --line:light-dark(#d3e2e5,#1f3c43);--card:light-dark(#fff,#12303700);--red:light-dark(#cf2a12,#ff7a62);--redbg:light-dark(#cf2a12,#c93a22);
 --sexed:light-dark(#d0206c,#f0649c);--conv:light-dark(#1f62c9,#4a8cf0);--beef:light-dark(#9a5a00,#c08020);
 
---go:light-dark(#0c2329,#b9e3ec);--goink:light-dark(#fff,#0c2329)}
+--bred:light-dark(#6f949c,#5d848d);--go:light-dark(#0c2329,#b9e3ec);--goink:light-dark(#fff,#0c2329)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -34,6 +34,22 @@ button.bad{color:var(--red);border-color:var(--red)}
 button.bad.arm{background:var(--redbg);color:#fff}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--conv);outline-offset:2px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:1.5px solid var(--ink)}
+.tabs button{border:0;border-radius:12px 12px 0 0;padding:8px 18px;font-size:17px}.tabs [aria-selected=true]{background:var(--go);color:var(--goink)}
+.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
+.todo h2 b{font-variant-numeric:tabular-nums;margin-right:8px}
+.todo ul,#fEv{list-style:none;margin:10px 0 0;padding:0}
+.todo li,#fEv li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.todo li>div:first-child{flex:1 1 170px}.todo li strong{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.todo small{display:block;font-size:14px;color:var(--mut)}
+.late{color:var(--red);font-weight:650}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin-top:22px}
+.nums b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.nums span{display:block;font-size:14px;color:var(--mut)}
+#prc{height:260px;margin-top:10px}#prc svg{display:block;width:100%;height:100%}#prc text{font-size:13px;fill:var(--mut)}#prc .tot{fill:var(--ink);font-weight:650}
+#prc .hit{fill:transparent;outline:none;cursor:pointer}#prc .hit:hover,#prc .hit:focus,#prc .hit.on{fill:var(--ink);fill-opacity:.08}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 0;background:var(--ink)}.sw.b{background:var(--bred);margin-left:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.ub i.pl{background:var(--ink)}
+.note{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin-top:28px}
+textarea{display:block;width:100%;margin-top:4px;min-height:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,monospace;resize:vertical}
 .hero{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:end;justify-content:space-between}.hero .row{margin-top:20px}.hero>:first-child{flex:1 1 420px}
 .figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;margin:0}
 .figs b{display:block;font-size:44px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
@@ -84,8 +100,8 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:end}
 .dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.dlg .sp{flex:1}
 footer{padding-block:28px 90px}
-@media(max-width:860px){.bull{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:1/-1;grid-row:2}.bull .use{grid-column:1/-1;justify-self:start}.bull .cnt{text-align:right}}
-@media(max-width:520px){.ub{grid-template-columns:104px minmax(0,1fr) 52px;gap:10px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.figs{gap:8px 22px}.figs b{font-size:28px}}
+@media(max-width:860px){.todo,.two{grid-template-columns:minmax(0,1fr)}.bull{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:1/-1;grid-row:2}.bull .use{grid-column:1/-1;justify-self:start}.bull .cnt{text-align:right}}
+@media(max-width:520px){.ub{grid-template-columns:108px minmax(0,1fr) 48px;gap:10px}.ub span:first-child{font-size:15px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.figs{gap:8px 22px}.figs b{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
 </style>
 </head>
@@ -93,11 +109,12 @@ footer{padding-block:28px 90px}
 <div id="msg" class="band" hidden><div class="in"><span id="msgText"></span><button id="demoOff" data-t="demoOff" hidden></button></div></div>
 <header class="band ice"><div class="in">
   <div class="top"><strong data-t="name">Semen tank</strong><button id="lang" lang="es">Español</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-semen" data-tab="semen" data-t="tabS">Semen</button><button role="tab" id="t-repro" data-tab="repro" data-t="tabR">Reproduction</button></div>
   <div class="hero">
     <div>
       <h1 id="head">Opening the tank…</h1>
       <p id="sub"></p>
-      <div class="row"><button class="go" id="add" data-t="addBull">Add a bull</button><button id="demoOn" data-t="demoOn">Show me an example</button></div>
+      <div class="row"><button class="go" id="rec" data-t="rec" hidden></button><button id="herdAdd" data-t="herdAdd" hidden></button><button class="go" id="add" data-t="addBull">Add a bull</button><button id="demoOn" data-t="demoOn">Show me an example</button></div>
     </div>
     <div class="figs" id="figs"></div>
   </div>
@@ -113,8 +130,15 @@ footer{padding-block:28px 90px}
   <section class="sec"><div class="sech"><div><h2 data-t="bulls">Bulls, soonest to run out first</h2><p class="sm" id="pace"></p></div><label style="margin:0"><span data-t="who">Your name (saved with what you log)</span><input id="who" maxlength="30" autocomplete="name"></label></div><div id="list"></div></section>
   <section class="sec"><h2 data-t="recent">In and out</h2><ul id="log"></ul><button class="txt" id="older" data-t="older" hidden>Show older</button></section>
 </div></main>
-<footer class="band"><div class="in sm"><p data-t="how"></p></div></footer>
-<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo" data-t="undo">Undo</button></div>
+<main class="band" id="rmain" hidden><div class="in">
+  <p class="note" id="noNum" hidden></p>
+  <section class="sec todo" id="todo"></section>
+  <section class="sec"><h2 data-t="prT"></h2><p class="sm" data-t="prH"></p><p class="sm" style="margin-top:8px"><i class="sw"></i><span data-t="prP"></span><i class="sw b"></i><span data-t="prB"></span></p><div id="prc"></div><p id="prSay" role="status"></p><div class="nums" id="nums"></div></section>
+  <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div id="cr"></div></section>
+  <section class="sec"><h2 data-t="findT"></h2><label><span data-t="fNum1"></span><input id="find" maxlength="20" autocomplete="off" style="max-width:260px"></label><p id="fSay" style="margin-top:12px"></p><ul id="fEv"></ul></section>
+</div></main>
+<footer class="band"><div class="in sm"><p id="how"></p></div></footer>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="addNum" data-t="addNum" hidden></button><button id="undo" data-t="undo">Undo</button></div>
 
 <dialog id="bullDlg"><form id="bullForm"><h2 id="bullTitle"></h2>
   <label><span data-t="fName"></span><input id="b-name" required maxlength="40" autocomplete="off"></label>
@@ -130,6 +154,17 @@ footer{padding-block:28px 90px}
   <label id="m-ani-l"><span data-t="fAni"></span><select id="m-ani"><option value="" data-t="pick"></option><option value="heifer" data-t="heifer"></option><option value="cow" data-t="cowW"></option></select></label>
   <label id="m-cow-l"><span data-t="fCow"></span><input id="m-cow" maxlength="60" autocomplete="off"></label>
   <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" data-t="save"></button></div></form></dialog>
+<dialog id="evDlg"><form id="evForm"><h2 data-t="rec"></h2>
+  <label><span data-t="evK"></span><select id="e-kind"><option value="bred" data-t="kBred"></option><option value="preg" data-t="kPreg"></option><option value="open" data-t="kOpen"></option><option value="calved" data-t="kCalved"></option><option value="dry" data-t="kDry"></option><option value="gone" data-t="kGone"></option></select></label>
+  <label><span data-t="evN"></span><input id="e-num" maxlength="600" required autocomplete="off"></label>
+  <div class="f2" id="e-bred"><label><span data-t="fAni"></span><select id="e-ani"><option value="" data-t="pick"></option><option value="heifer" data-t="heifer"></option><option value="cow" data-t="cowW"></option></select></label>
+  <label><span data-t="evBull"></span><select id="e-bull"></select></label></div>
+  <label><span data-t="fDate"></span><input id="e-date" type="date" required></label>
+  <p class="sm" id="e-help" style="margin-top:10px"></p>
+  <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" data-t="save"></button></div></form></dialog>
+<dialog id="herdDlg" style="width:min(640px,calc(100vw - 28px))"><form id="herdForm"><h2 data-t="herdAdd"></h2><p class="sm" data-t="herdH"></p>
+  <label><span data-t="herdL"></span><textarea id="h-text" spellcheck="false" placeholder="4021, 10/3/2026, 12/10/2026&#10;4035, 2/14/2026, 5/20/2026, P&#10;H118, , 12/1/2026"></textarea></label><p class="sm" id="h-say" role="status" style="margin-top:8px"></p>
+  <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" id="h-go" data-t="save"></button></div></form></dialog>
 
 <script>
 {
@@ -137,7 +172,20 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const p1=(n,a,b)=>n===1?a:b;
 const T={
-en:{name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an example',demoOff:'Close example',sexed:'Sexed',conv:'Conventional',beef:'Angus / beef',
+en:{tabS:'Semen',tabR:'Reproduction',rec:'Record',herdAdd:'Add animals',addNum:'Add animal number',prT:'21-day pregnancy rate',prH:'Cows 60 or more days in milk and not pregnant, in each 21 days. The last two periods are still waiting on preg checks.',prP:'Became pregnant',prB:'Were bred',crT:'Conception rate',crH:'Breedings in the last 12 months that ended in a pregnancy, out of those with a result.',findT:'Find an animal',fNum1:'Animal number',
+ evK:'What happened',kBred:'Bred',kPreg:'Preg check: pregnant',kOpen:'Preg check: open',kCalved:'Calved',kDry:'Dried off',kGone:'Sold or died',evN:'Animal number (several: put commas between)',evBull:'Bull',otherB:'Not from this tank',evTake:'Takes 1 straw out of the tank for each animal.',
+ herdH:'One animal per line: number, last calving date, last breeding date, and P if she is pregnant. You can paste these columns from a spreadsheet. Leave the calving date blank for a heifer. Dates are month/day/year.',herdL:'Animals',herdOk:n=>`${n} ${p1(n,'animal','animals')} ready to save.`,herdBad:l=>` Fix line ${l}.`,herdGo:(a,b)=>`Saving ${a} of ${b}…`,herdDone:n=>`${n} ${p1(n,'animal','animals')} added`,
+ rEmpty:'No animals yet',rEmptySub:'Add your cows and heifers with their last calving and breeding dates. This tab then shows who to breed, preg check, dry off and calve.',rHead:(b,c)=>b&&c?`${b} to breed, ${c} to preg check`:b?`${b} to breed`:c?`${c} to preg check`:'Nobody to breed or check today',rSub:(d,c)=>`${d} to dry off, ${c} due to calve in the next 21 days.`,
+ fPR:'pregnancy rate',fCR:'conception rate',fPg:'of cows pregnant',
+ lCheck:'Preg check',lBreed:'Breed',lDry:'Dry off',lCalve:'Calving soon',hCheck:'Bred 32 or more days ago, no result yet',hBreed:'Open, and cows past 60 days in milk',hDry:'60 days before calving, next 14 days',hCalve:'Next 21 days, 280 days after breeding',nobody:'Nobody right now.',more:n=>`Show all ${n}`,
+ bPreg:'Pregnant',bOpen:'Open',bBreed:'Bred',bDry:'Dried off',bCalve:'Calved',bredOn:(d,n)=>`bred ${d}, ${n} days ago`,dim:n=>`${n} days in milk`,svc:n=>`${n} ${p1(n,'breeding','breedings')} so far`,noSvc:'not bred yet',dueOn:d=>`due ${d}`,dryOn:d=>`dry by ${d}`,lateBy:n=>`${n} ${p1(n,'day','days')} late`,
+ nOpen:'average days open, pregnant cows',nSpc:'breedings per pregnancy',nFirst:'average days in milk at first breeding',nHeif:'of heifers pregnant',of:(a,b)=>`${a} of ${b}`,
+ crWho:'Heifers and cows',crType:'Semen type',crNo:'Breeding number',crBull:'Bull',nos:['1st','2nd','3rd or later'],crNone:'No results yet. This fills in as preg checks are recorded.',prNone:'No results yet. This fills in after a few weeks of breedings and preg checks.',
+ prSay:(a,z,e,b,p)=>`${a} to ${z}: ${e} cows to breed, ${b} bred (${Math.round(b/e*100)}%)`+(p===null?', preg checks still to come.':`, ${p} pregnant (${Math.round(p/e*100)}%).`),prZero:(a,z)=>`${a} to ${z}: no cows to breed.`,
+ noNum:n=>`${n} ${p1(n,'straw','straws')} used in the last 30 days ${p1(n,'has','have')} no animal number, so ${p1(n,'it is','they are')} not counted on this tab. After tapping a straw out, tap “Add animal number”.`,
+ fNot:'No animal with that number.',stGone:'Sold or died',stPreg:'Pregnant',stBred:'Bred, waiting for preg check',stOpen:'Open',stDry:'dry',
+ rHow:'Breedings come from straws taken out with an animal number, and from what you record here. A second breeding within 3 days counts as the same one. A repeat breeding after that counts the earlier one as open. Rates leave out breedings from before you added an animal, because the earlier ones are not known.',
+ name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an example',demoOff:'Close example',sexed:'Sexed',conv:'Conventional',beef:'Angus / beef',
  bulls:'Bulls, soonest to run out first',who:'Your name (saved with what you log)',usedT:'Straws used',rng:['7 days','30 days','13 weeks','12 months'],per4:['each day','each day','each week','each month'],span:(a,b,p)=>`${a} to ${b}, ${p}`,share:p=>`${p}% of straws used`,byT:'Used by bull',none:'No straws used in this time.',wk:d=>`Week of ${d}`,all:'Total',recent:'In and out',older:'Show older',undo:'Undo',
  how:'Straws on hand = the last tank count, plus straws received, minus straws taken out. Days left use each bull’s average use over the last 30 days. Dates move forward by themselves every day.',
  fName:'Bull name',fCode:'NAAB code (optional)',fType:'Semen type',fCost:'Cost per straw, $ (optional)',fStart:'Straws in the tank now',fMin:'Order when under (days left)',del:'Delete bull',delArm:'Tap again to delete',cancel:'Cancel',save:'Save',
@@ -153,7 +201,20 @@ en:{name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an e
  asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…'},
-es:{name:'Tanque de semen',other:'English',addBull:'Añadir un toro',demoOn:'Ver un ejemplo',demoOff:'Cerrar ejemplo',sexed:'Sexado',conv:'Convencional',beef:'Angus / carne',
+es:{tabS:'Semen',tabR:'Reproducción',rec:'Registrar',herdAdd:'Añadir animales',addNum:'Poner número',prT:'Tasa de preñez de 21 días',prH:'Vacas con 60 o más días en leche y sin preñar, en cada 21 días. Los dos últimos periodos aún esperan chequeos.',prP:'Quedaron preñadas',prB:'Fueron inseminadas',crT:'Tasa de concepción',crH:'Inseminaciones de los últimos 12 meses que terminaron en preñez, de las que ya tienen resultado.',findT:'Buscar un animal',fNum1:'Número del animal',
+ evK:'Qué pasó',kBred:'Inseminada',kPreg:'Chequeo: preñada',kOpen:'Chequeo: vacía',kCalved:'Parió',kDry:'Secada',kGone:'Vendida o muerta',evN:'Número del animal (varios: separa con comas)',evBull:'Toro',otherB:'No es de este tanque',evTake:'Saca 1 pajilla del tanque por cada animal.',
+ herdH:'Un animal por línea: número, fecha del último parto, fecha de la última inseminación, y P si está preñada. Puedes pegar estas columnas desde una hoja de cálculo. Deja vacío el parto si es vaquilla. Las fechas van mes/día/año.',herdL:'Animales',herdOk:n=>`${n} ${p1(n,'animal listo','animales listos')} para guardar.`,herdBad:l=>` Corrige la línea ${l}.`,herdGo:(a,b)=>`Guardando ${a} de ${b}…`,herdDone:n=>`${n} ${p1(n,'animal añadido','animales añadidos')}`,
+ rEmpty:'Aún no hay animales',rEmptySub:'Añade tus vacas y vaquillas con su último parto y su última inseminación. Aquí verás a quién inseminar, chequear, secar y quién va a parir.',rHead:(b,c)=>b&&c?`${b} por inseminar, ${c} por chequear`:b?`${b} por inseminar`:c?`${c} por chequear`:'Nada que inseminar o chequear hoy',rSub:(d,c)=>`${d} por secar, ${c} por parir en los próximos 21 días.`,
+ fPR:'tasa de preñez',fCR:'tasa de concepción',fPg:'de las vacas preñadas',
+ lCheck:'Chequeo de preñez',lBreed:'Inseminar',lDry:'Secar',lCalve:'Próximos partos',hCheck:'Inseminadas hace 32 días o más, sin resultado',hBreed:'Vacías, y vacas con más de 60 días en leche',hDry:'60 días antes del parto, próximos 14 días',hCalve:'Próximos 21 días, 280 días tras inseminar',nobody:'Nadie por ahora.',more:n=>`Ver las ${n}`,
+ bPreg:'Preñada',bOpen:'Vacía',bBreed:'Inseminada',bDry:'Secada',bCalve:'Parió',bredOn:(d,n)=>`inseminada ${d}, hace ${n} días`,dim:n=>`${n} días en leche`,svc:n=>`${n} ${p1(n,'inseminación','inseminaciones')}`,noSvc:'sin inseminar',dueOn:d=>`pare el ${d}`,dryOn:d=>`secar el ${d}`,lateBy:n=>`${n} ${p1(n,'día','días')} de atraso`,
+ nOpen:'días abiertos en promedio, vacas preñadas',nSpc:'inseminaciones por preñez',nFirst:'días en leche a la primera inseminación, promedio',nHeif:'de las vaquillas preñadas',of:(a,b)=>`${a} de ${b}`,
+ crWho:'Vaquillas y vacas',crType:'Tipo de semen',crNo:'Número de inseminación',crBull:'Toro',nos:['1ª','2ª','3ª o más'],crNone:'Aún no hay resultados. Se llena al registrar chequeos.',prNone:'Aún no hay resultados. Se llena tras unas semanas de inseminaciones y chequeos.',
+ prSay:(a,z,e,b,p)=>`${a} a ${z}: ${e} vacas por inseminar, ${b} inseminadas (${Math.round(b/e*100)}%)`+(p===null?', faltan chequeos.':`, ${p} preñadas (${Math.round(p/e*100)}%).`),prZero:(a,z)=>`${a} a ${z}: ninguna vaca por inseminar.`,
+ noNum:n=>`${n} ${p1(n,'pajilla usada','pajillas usadas')} en los últimos 30 días no ${p1(n,'tiene','tienen')} número de animal y no ${p1(n,'cuenta','cuentan')} aquí. Después de sacar una pajilla, toca “Poner número”.`,
+ fNot:'No hay animal con ese número.',stGone:'Vendida o muerta',stPreg:'Preñada',stBred:'Inseminada, falta chequeo',stOpen:'Vacía',stDry:'seca',
+ rHow:'Las inseminaciones salen de las pajillas sacadas con número de animal y de lo que registras aquí. Una segunda inseminación en 3 días cuenta como la misma. Si se repite después, la anterior cuenta como vacía. Las tasas no incluyen inseminaciones de antes de añadir el animal, porque no se conocen las anteriores.',
+ name:'Tanque de semen',other:'English',addBull:'Añadir un toro',demoOn:'Ver un ejemplo',demoOff:'Cerrar ejemplo',sexed:'Sexado',conv:'Convencional',beef:'Angus / carne',
  bulls:'Toros, primero los que se acaban antes',who:'Tu nombre (se guarda con lo que registras)',usedT:'Pajillas usadas',rng:['7 días','30 días','13 semanas','12 meses'],per4:['cada día','cada día','cada semana','cada mes'],span:(a,b,p)=>`${a} a ${b}, ${p}`,share:p=>`${p}% de las usadas`,byT:'Usadas por toro',none:'No se usaron pajillas en este tiempo.',wk:d=>`Semana del ${d}`,all:'Total',recent:'Entradas y salidas',older:'Ver más antiguas',undo:'Deshacer',
  how:'Pajillas en el tanque = el último conteo, más las recibidas, menos las sacadas. Los días que quedan usan el promedio de cada toro en los últimos 30 días. Las fechas avanzan solas cada día.',
  fName:'Nombre del toro',fCode:'Código NAAB (opcional)',fType:'Tipo de semen',fCost:'Costo por pajilla, $ (opcional)',fStart:'Pajillas en el tanque ahora',fMin:'Pedir con menos de (días)',del:'Eliminar toro',delArm:'Toca otra vez para eliminar',cancel:'Cancelar',save:'Guardar',
@@ -174,7 +235,8 @@ const L=()=>T[lang];
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
-let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,shown=8,tt,today=day();
+let tab=location.hash==='#repro'?'repro':'semen',repro=[],undoL=[],openL={},rani='',prAt=null;
+let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
 // ---- example, kept in this tab only
 function example(){
@@ -182,9 +244,17 @@ function example(){
   const b=[['Ridgeline','sexed',45,150,.9],['Northfield','sexed',42,95,1.2],['Granite','conv',24,60,.7],['Angus 114','beef',16,130,1.1],['SimAngus 208','beef',18,34,.8]].map(([name,type,cost,n,p],i)=>({id:'x'+i,name,type,i,cost,min:30,code:'',n,p}));
   const m=[];b.forEach(x=>{m.push({id:'c'+x.id,bull:x.id,kind:'count',n:x.n,date:day(-34),at:0});for(let d=-33;d<=0;d++){const n=Math.floor(x.p+r());if(n)m.push({id:x.id+d,bull:x.id,kind:'used',animal:((d*7+x.i*3)%10+10)%10<{sexed:6,beef:1,conv:3}[x.type]?'heifer':'cow',n,date:day(d),at:d+100,who:['Luis','Maria'][Math.floor(r()*2)]})}});
   b.forEach(x=>{for(let d=-330;d<-34;d++){const n=Math.floor(x.p*(1+.35*Math.sin(d/40+x.i+1))+r());if(n)m.push({id:x.id+d,bull:x.id,kind:'used',animal:((d*7+x.i*3)%10+10)%10<{sexed:6,beef:1,conv:3}[x.type]?'heifer':'cow',n,date:day(d),at:d})}});
-  return{bulls:b,moves:m};
+  // herd: about 14 months of made-up breedings, checks and calvings
+  const R=[],ev=(animal,kind,d,x={})=>{if(d<=0)R.push({id:'r'+R.length,animal,kind,date:day(d),at:d,...x})};
+  for(let i=0;i<84;i++){const heif=i>=62,no=heif?'H'+(201+i-62):String(4001+i*7);let d=heif?-190+Math.floor(r()*175):-430+Math.floor(r()*400),cow=!heif;
+    if(cow)ev(no,'calved',d);let go=heif?d:d+58+Math.floor(r()*22);
+    for(let k=0;k<30&&go<=0;k++){if(cow&&r()<.3){go+=21;continue}
+      const x=b[heif?(r()<.75?0:2):Math.floor(r()*5)],hit=r()<(heif?.58:.39);ev(no,'bred',go,{bull:x.id,name:x.name,type:x.type,group:cow?'cow':'heifer'});
+      if(!hit){if(r()<.45){go+=21+Math.floor(r()*3);continue}const c=go+33+Math.floor(r()*7);ev(no,'open',c);go=c+2+Math.floor(r()*9);continue}
+      ev(no,'preg',go+33+Math.floor(r()*7));if(cow&&go+222<-3)ev(no,'dry',go+221);const cv=go+277+Math.floor(r()*6);if(cv>0)break;ev(no,'calved',cv);cow=true;go=cv+58+Math.floor(r()*22)}}
+  return{bulls:b,moves:m,repro:R};
 }
-const src=()=>demo||{bulls,moves};
+const src=()=>demo||{bulls,moves,repro};
 function stats(){
   const {bulls:bs,moves:ms}=src(),t=today,from=day(-29);
   const valid=ms.filter(m=>m.date<=t&&isFinite(m.n)),us=valid.filter(m=>m.kind==='used');
@@ -199,6 +269,7 @@ function stats(){
 const live=()=>demo||(ok&&db&&got.b&&got.m);
 
 function paint(){
+  if(bulk)return;
   const t=L();document.documentElement.lang=lang;$('lang').textContent=t.other;$('lang').lang=lang==='en'?'es':'en';
   document.querySelectorAll('[data-t]').forEach(e=>{if(!e.classList.contains('arm'))e.textContent=t[e.dataset.t]});
   const m=demo?t.demo:note?t[note]:'';$('msg').hidden=!m;$('msgText').textContent=m;$('demoOff').hidden=!demo;
@@ -210,6 +281,7 @@ function paint(){
     $('sub').textContent=low.length?t.subLow(low[0]):t.subOk(rows.find(r=>r.days!==null))}
   const tot=rows.reduce((a,r)=>a+Math.max(0,r.on),0),u30=us.filter(m=>m.date>=day(-29)).reduce((a,m)=>a+ +m.n,0),val=rows.reduce((a,r)=>a+Math.max(0,r.on)*(+r.cost||0),0);
   $('figs').innerHTML=rows.length?[[nf(tot),t.fOn],[nf(u30),t.fUse],...(val?[['$'+nf(val),t.fVal]]:[])].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join(''):'';
+  $('how').textContent=t.how;
   $('pace').textContent=t.asof(fd(today,{weekday:'long',month:'long',day:'numeric'}));
   const can=live(),mx=Math.max(60,...rows.map(r=>Math.min(180,r.days||0)));
   $('list').innerHTML=rows.map(r=>{
@@ -223,6 +295,7 @@ function paint(){
   const nm=Object.fromEntries(rows.map(r=>[r.id,r.name])),lg=valid.filter(m=>nm[m.bull]||m.name).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
   $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull]||m.name)}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),[t.word[m.animal],m.cow].filter(Boolean).join(' '),m.who].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
   $('older').hidden=lg.length<=shown;
+  paintRepro(rows,ready);
 }
 const KS=['sexed','beef','conv'];
 let rng=+(ls.get('st.rng')||1),only='',ani='',lastU=null;if(!(rng>=0&&rng<4))rng=1;
@@ -262,7 +335,100 @@ function usage(rows,us){
   const pb=Object.values(per).filter(p=>!only||p.k===only).sort((a,b)=>b.n-a.n),pm=Math.max(1,...pb.map(p=>p.n));
   $('byT').textContent=pb.length?t.byT+(ani?': '+t.anis[ani==='cow'?2:1].toLowerCase():''):'';$('byBull').innerHTML=pb.map(p=>`<div class="ub"><span>${esc(p.name)}</span><div><i class="${p.k}" style="width:${p.n/pm*100}%"></i></div><b>${nf(p.n)}</b></div>`).join('');
 }
+// ---- reproduction. Breedings come from straws with an animal number (moves) and from repro/{id}
+const WAIT=60,CHECK=32,GEST=280,DRY=60;
+const key=x=>String(x??'').trim().toUpperCase(),nums=x=>[...new Set(String(x??'').split(/[,;\n]+/).map(key).filter(Boolean))],plus=(d,n)=>{const x=D(d);x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
+const rk=e=>e.force?(e.date===e.shown?-1:2.5):RK[e.k]??5;
+const RK={calved:0,preg:1,open:1,bred:2,dry:3,gone:4};
+function herd(){
+  const {bulls:bs,moves:ms,repro:rs}=src(),B=Object.fromEntries(bs.map(b=>[b.id,b])),H={},add=(a,e)=>{if(a&&e.date&&e.date<=today)(H[a]=H[a]||[]).push(e)};
+  ms.forEach(m=>{if(m.kind==='used'&&m.cow){const b=B[m.bull]||m;nums(m.cow).forEach(a=>add(a,{k:'bred',date:m.date,at:m.at,group:m.animal,bull:b.name||m.name,type:b.type||m.type,ref:['moves',m.id],who:m.who}))}});
+  (rs||[]).forEach(e=>{const a=key(e.animal),x={at:e.at,ref:['repro',e.id],who:e.who};
+    if(e.kind==='start'){const o={...x,start:1,since:e.date};if(e.calved)add(a,{...o,k:'calved',date:e.calved});if(e.bred)add(a,{...o,k:'bred',date:e.bred,group:e.group,done:!!e.preg});if(e.preg)add(a,{...o,k:'preg',date:e.bred||e.date,shown:e.date,force:1});if(!e.calved&&!e.bred&&!e.preg)add(a,{...o,k:'new',date:e.date})}
+    else if(e.kind in RK){const b=B[e.bull]||e;add(a,{...x,k:e.kind,date:e.date,group:e.group,bull:b.name,type:b.type})}});
+  return Object.entries(H).map(([no,ev])=>{
+    ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:rk(a)-rk(b)||a.at-b.at);
+    const h={no,ev,group:'heifer',calved:null,conc:null,preg:false,dry:false,gone:null,seen:false,svc:[],all:[],calvings:[],spans:[],unk:false,since:ev.reduce((a,e)=>{const d=e.since||e.date;return e.since?(a.s=!a.s||d>a.s?d:a.s,a):(a.e=a.e||d,a)},{})};
+    h.since=h.since.s||h.since.e;
+    const end=d=>{const p=h.spans[h.spans.length-1];if(p&&!p[1])p[1]=d};
+    ev.forEach(e=>{const last=h.svc[h.svc.length-1];
+      if(e.k==='calved'){if(h.calved===e.date)return;if(!h.preg&&last&&!last.res&&Math.abs(gap(last.date,e.date)-GEST)<=20){last.res='preg';last.open=h.calved?gap(h.calved,last.date):null;h.spans.push([last.date,null])}
+        end(e.date);h.svc.forEach(v=>v.res=v.res||'open');Object.assign(h,{group:'cow',calved:e.date,conc:null,preg:false,dry:false,seen:false,svc:[],unk:false});h.calvings.push(e.date)}
+      else if(e.k==='bred'){if(!h.calved&&e.group)h.group=e.group;
+        if(h.preg){end(e.date);h.preg=false;h.conc=null;h.dry=false}
+        else if(last&&!last.res&&gap(last.date,e.date)<=3){if(!last.start){last.date=e.date;last.bull=e.bull;last.type=e.type}return}
+        h.svc.forEach(v=>v.res=v.res||'open');if(e.start)h.unk=true;
+        const v={date:e.date,bull:e.bull,type:e.type,group:h.group,start:e.start,skip:e.done,res:null,no:h.unk?null:h.svc.length+1,dim:h.calved?gap(h.calved,e.date):null};h.svc.push(v);h.all.push(v)}
+      else if(e.k==='preg'){if(h.preg)return;h.preg=true;const v=[...h.svc].reverse().find(v=>!v.res&&(e.force||gap(v.date,e.date)>=25));h.conc=v?v.date:null;if(v){v.res='preg';v.open=v.dim}h.spans.push([h.conc||e.date,null])}
+      else if(e.k==='open'){if(h.preg){end(e.date);h.preg=false;h.conc=null;h.dry=false}h.svc.forEach(v=>{if(!v.res&&gap(v.date,e.date)>=25)v.res='open'});h.seen=true}
+      else if(e.k==='dry')h.dry=true;else if(e.k==='gone')h.gone=e.date});
+    const l=h.svc[h.svc.length-1];h.wait=!h.preg&&l&&!l.res?l:null;h.dim=h.calved?gap(h.calved,today):null;h.due=h.conc?plus(h.conc,GEST):null;return h});
+}
+function rstats(hs){
+  const live=hs.filter(h=>!h.gone),from=day(-365),by=(a,f)=>a.sort((x,y)=>f(x)-f(y)||(x.no<y.no?-1:1));
+  const check=by(live.filter(h=>h.wait&&gap(h.wait.date,today)>=CHECK),h=>-gap(h.wait.date,today));
+  const breed=by(live.filter(h=>!h.preg&&!h.wait&&(h.calved?h.dim>=WAIT:(h.seen||h.group==='heifer'||h.svc.length))),h=>-(h.dim??-1));
+  const dry=by(live.filter(h=>h.preg&&h.due&&h.group==='cow'&&!h.dry&&gap(today,h.due)<=DRY+14),h=>gap(today,h.due));
+  const calve=by(live.filter(h=>h.preg&&h.due&&gap(today,h.due)<=21),h=>gap(today,h.due));
+  const sv=hs.flatMap(h=>h.all).filter(v=>v.date>=from&&!v.skip),res=sv.filter(v=>v.res&&gap(v.date,today)>=CHECK);
+  const per=[...Array(10)].map((_,i)=>{const k=9-i,z=day(-21*k),a=day(-21*k-20),lim=plus(a,10);let e=0,b=0,p=0;
+    hs.forEach(h=>{if(h.since>lim||(h.gone&&h.gone<lim))return;const c=h.calvings.filter(d=>d<=z).pop();if(!c||plus(c,WAIT)>lim)return;
+      if(h.spans.some(([s,t])=>s<a&&(!t||t>lim)))return;e++;const v=h.all.filter(v=>v.date>=a&&v.date<=z);if(v.length)b++;if(v.some(v=>v.res==='preg'))p++});
+    return{a,z,e,b,p:k<2?null:p}});
+  const done=per.slice(2,8),pe=done.reduce((a,x)=>a+x.e,0),pp=done.reduce((a,x)=>a+x.p,0),cows=live.filter(h=>h.group==='cow'),hf=live.filter(h=>h.group!=='cow');
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  return{live,check,breed,dry,calve,res,per,pr:pe?[pp,pe]:null,cows,hf,openD:avg(cows.filter(h=>h.preg&&h.conc&&h.calved).map(h=>gap(h.calved,h.conc))),first:avg(sv.filter(v=>v.no===1&&v.dim!==null).map(v=>v.dim))};
+}
+let rs0=null;
+function paintRepro(rows,ready){
+  const t=L(),on=tab==='repro';document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  const can=live()&&(demo||got.r);$('rec').hidden=$('herdAdd').hidden=!(on&&can);if(!on){$('rmain').hidden=true;return}
+  $('main').hidden=$('add').hidden=true;$('figs').innerHTML='';$('how').textContent=t.rHow;$('rmain').hidden=true;
+  if(!ready||!(demo||got.r)){$('sub').textContent='';if(ready)$('head').textContent=t.slow;return}
+  const hs=herd(),s=rs0=rstats(hs),none=src().moves.filter(m=>m.kind==='used'&&!m.cow&&m.date>=day(-29)&&m.date<=today).reduce((a,m)=>a+ +m.n,0);
+  $('demoOn').hidden=!!(demo||hs.length);$('noNum').hidden=!!demo||!none;$('noNum').textContent=none?t.noNum(none):'';
+  if(!hs.length){$('head').textContent=t.rEmpty;$('sub').textContent=t.rEmptySub;return}
+  $('rmain').hidden=false;$('head').textContent=t.rHead(s.breed.length,s.check.length);$('sub').textContent=t.rSub(s.dry.length,s.calve.length);
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–',good=s.res.filter(v=>v.res==='preg').length,pg=s.cows.filter(h=>h.preg).length,hp=s.hf.filter(h=>h.preg).length;
+  $('figs').innerHTML=[[s.pr?pc(...s.pr):'–',t.fPR],[pc(good,s.res.length),t.fCR],[pc(pg,s.cows.length),t.fPg]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  // lists
+  const who=h=>h.group==='cow'?t.cowW:t.heifer,btn=(k,w,h,c)=>can?`<button class="${c||''}" data-ev="${k}" data-no="${esc(h.no)}">${w}</button>`:'';
+  const late=(d,x)=>d<0?` · <span class="late">${t.lateBy(-d)}</span>`:'';
+  const LS=[['check',t.lCheck,t.hCheck,h=>`${who(h)} · ${esc(t.bredOn(fd(h.wait.date),gap(h.wait.date,today)))}${h.wait.bull?' · '+esc(h.wait.bull):''}`,h=>btn('preg',t.bPreg,h,'go')+btn('open',t.bOpen,h)],
+    ['breed',t.lBreed,t.hBreed,h=>[who(h),h.dim!==null?t.dim(h.dim):'',h.svc.length?t.svc(h.svc.length):t.noSvc].filter(Boolean).join(' · '),h=>btn('bred',t.bBreed,h,'go')],
+    ['dry',t.lDry,t.hDry,h=>`${t.dryOn(fd(plus(h.due,-DRY)))} · ${t.dueOn(fd(h.due))}${late(gap(today,h.due)-DRY)}`,h=>btn('dry',t.bDry,h,'go')],
+    ['calve',t.lCalve,t.hCalve,h=>`${who(h)} · ${t.dueOn(fd(h.due))}${late(gap(today,h.due))}`,h=>btn('calved',t.bCalve,h,'go')]];
+  $('todo').innerHTML=LS.map(([k,n,hint,f,g])=>{const a=s[k],m=openL[k]?a.length:6;return`<div><h2><b>${a.length}</b>${n}</h2><p class="sm">${hint}</p><ul>${a.slice(0,m).map(h=>`<li><div><strong>${esc(h.no)}</strong><small>${f(h)}</small></div><div class="row">${g(h)}</div></li>`).join('')||`<li>${t.nobody}</li>`}</ul>${a.length>m?`<button class="txt" data-more="${k}">${t.more(a.length)}</button>`:''}</div>`}).join('');
+  prChart();
+  $('nums').innerHTML=[[s.openD??'–',t.nOpen],[good?(s.res.length/good).toFixed(1):'–',t.nSpc],[s.first??'–',t.nFirst],[pc(hp,s.hf.length),t.nHeif+' ('+t.of(hp,s.hf.length)+')']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  // conception
+  $('rani').innerHTML=['','heifer','cow'].map((k,i)=>`<button data-rani="${k}" aria-pressed="${rani===k}">${t.anis[i]}</button>`).join('');
+  const grp=(vs,ks,f)=>ks.map(([k,l])=>{const a=vs.filter(v=>f(v)===k);return[l,a.filter(v=>v.res==='preg').length,a.length]}).filter(x=>x[2]);
+  const vs=s.res.filter(v=>!rani||(v.group==='cow'?'cow':'heifer')===rani),bn=[...new Set(vs.map(v=>v.bull).filter(Boolean))];
+  const tb=[[t.crWho,grp(s.res,[['heifer',t.anis[1]],['cow',t.anis[2]]],v=>v.group==='cow'?'cow':'heifer')],[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vs,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&Math.min(3,v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
+  $('cr').innerHTML=s.res.length?`<div class="two">${tb.filter(x=>x[1].length).map(([n,r])=>`<div><h3 class="h3">${n}</h3>${r.map(([l,a,b])=>`<div class="ub"><span>${esc(l)}</span><div><i class="pl" style="width:${a/b*100}%"></i></div><b>${pc(a,b)}</b><p class="sm">${t.of(a,b)}</p></div>`).join('')}</div>`).join('')}</div>`:`<p>${t.crNone}</p>`;
+  findPaint(hs,can);
+}
+function prChart(){
+  if(!rs0)return;const t=L(),P=rs0.per,any=P.some(x=>x.e);$('prc').hidden=!any;if(!any){$('prSay').textContent=t.prNone;return}
+  const W=$('prc').clientWidth||600,H=260,l=40,top=20,bot=H-26,mx=Math.max(...P.map(x=>x.e?x.b/x.e:0),.4),hi=Math.ceil(mx*5)/5,y=v=>bot-(bot-top)*v/hi,cw=(W-l)/P.length,bw=Math.min(30,cw*.36);
+  if(prAt===null||!P[prAt])prAt=7;let g='';for(let v=0;v<=hi+.001;v+=.2)g+=`<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v?'line':'ink'})"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+  const ev=Math.ceil(54/cw),say=x=>x.e?t.prSay(fd(x.a),fd(x.z),x.e,x.b,x.p):t.prZero(fd(x.a),fd(x.z));
+  P.forEach((x,i)=>{const c=l+cw*(i+.5),bar=(v,k,x0)=>{const q=y(v);g+=`<rect x="${x0}" y="${q}" width="${bw}" height="${Math.max(0,bot-q)}" rx="2" fill="var(--${k})"/>`;if(cw>=66)g+=`<text class="tot" x="${x0+bw/2}" y="${q-5}" text-anchor="middle">${Math.round(v*100)}%</text>`};
+    if(x.e){if(x.p!==null)bar(x.p/x.e,'ink',c-bw-1);bar(x.b/x.e,'bred',c+1)}
+    if((P.length-1-i)%ev===0)g+=`<text x="${c}" y="${H-7}" text-anchor="middle">${esc(fd(x.a))}</text>`;
+    g+=`<rect class="hit ${i===prAt?'on':''}" tabindex="0" role="img" data-pr="${i}" x="${l+cw*i}" y="0" width="${cw}" height="${bot}" aria-label="${esc(say(x))}"/>`});
+  $('prc').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${t.prT}">${g}</svg>`;$('prSay').textContent=say(P[prAt]);
+  $('prc').onclick=$('prc').onpointerover=$('prc').onfocusin=e=>{const r=e.target.closest('.hit');if(!r)return;prAt=+r.dataset.pr;$('prc').querySelectorAll('.hit').forEach((h,i)=>h.classList.toggle('on',i===prAt));$('prSay').textContent=say(P[prAt])};
+}
+function findPaint(hs,can){
+  const t=L(),q=key($('find').value),h=q&&(hs||herd()).find(h=>h.no===q);$('fEv').innerHTML='';if(!h){$('fSay').textContent=q?t.fNot:'';return}
+  $('fSay').textContent=[h.group==='cow'?t.cowW:t.heifer,h.gone?t.stGone:h.preg?t.stPreg:h.wait?t.stBred:t.stOpen,h.dry&&h.preg?t.stDry:'',h.dim!==null&&!h.gone?t.dim(h.dim):'',h.due&&!h.gone?t.dueOn(fd(h.due)):''].filter(Boolean).join(' · ');
+  const W={bred:t.kBred,preg:t.kPreg,open:t.kOpen,calved:t.kCalved,dry:t.kDry,gone:t.kGone,new:t.herdAdd};
+  $('fEv').innerHTML=[...h.ev].reverse().map(e=>`<li><div>${W[e.k]}${e.bull?', '+esc(e.bull):''}<small class="sm" style="display:block">${esc([fd(e.shown||e.date,{month:'short',day:'numeric',year:'numeric'}),e.who].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(e.ref[1])}" data-coll="${e.ref[0]}">${t.rm}</button>`:''}</li>`).join('');
+}
 const usageRO=new ResizeObserver(()=>{if(lastU&&$('chart').clientWidth!==usageRO.w){usageRO.w=$('chart').clientWidth;usage(...lastU)}});usageRO.observe($('chart'));
+const prRO=new ResizeObserver(()=>{const w=$('prc').clientWidth;if(w&&w!==prRO.w){prRO.w=w;prChart()}});prRO.observe($('prc'));
 // ---- saving
 async function put(coll,id,data){
   if(demo){const a=demo[coll],i=a.findIndex(x=>x.id===id);if(data===null)a.splice(i,1);else if(i<0)a.push({id,...data});else a[i]={id,...data};paint();return true}
@@ -270,9 +436,40 @@ async function put(coll,id,data){
   catch(e){note=e&&e.code==='invalid_argument'?'ro':'fail';paint();return false}
 }
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function toast(txt,u){undoL=u;lastMove=null;$('addNum').hidden=true;$('undo').hidden=!u.length;$('toastText').textContent=txt;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,9000)}
+let swap=null;
+function openEv(kind,no='',o={}){
+  swap=o.swap||null;const t=L();$('e-kind').value=kind;$('e-num').value=no;$('e-date').max=today;$('e-date').value=o.date||today;$('e-kind').disabled=!!swap;
+  $('e-bull').innerHTML=`<option value="">${esc(t.pick)}</option>`+src().bulls.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')+`<option value="-">${esc(t.otherB)}</option>`;
+  $('e-bull').value=o.bull||'';$('e-ani').value=o.group||'';evSync();$('evDlg').showModal();$(no?'e-kind':'e-num').focus();
+}
+function evSync(){const b=$('e-kind').value==='bred';$('e-bred').hidden=!b;$('e-bull').required=$('e-ani').required=b;$('e-help').textContent=b&&!swap&&$('e-bull').value!=='-'?L().evTake:'';
+  if(b&&!$('e-ani').value){const a=nums($('e-num').value),h=a.length&&herd().find(h=>h.no===a[0]);if(h)$('e-ani').value=h.group}}
+$('e-kind').onchange=$('e-bull').onchange=$('e-num').onchange=evSync;
+async function record(kind,list,date,o={}){
+  const done=[],who=$('who').value.trim();
+  for(const animal of list){const id=nid(),b=o.bull;let c='repro',d={kind,animal,date,at:Date.now(),who};
+    if(kind==='bred'){if(b){c='moves';d={bull:b.id,name:b.name,type:b.type||'conv',kind:'used',n:1,date,at:Date.now(),who,cow:animal,animal:o.group}}else d.group=o.group}
+    if(!await put(c,id,d))break;done.push([c,id])}
+  if(done.length){const w={bred:'kBred',preg:'kPreg',open:'kOpen',calved:'kCalved',dry:'kDry',gone:'kGone'}[kind];toast(L().saved(L()[w],done.length>3?done.length:list.slice(0,done.length).join(', ')),done)}
+  return done.length;
+}
+$('evForm').onsubmit=async e=>{e.preventDefault();const k=$('e-kind').value,list=nums($('e-num').value),d=$('e-date').value;if(!list.length||!d||d>today||d<'2000')return;
+  const bull=src().bulls.find(b=>b.id===$('e-bull').value),old=swap;swap=null;$('evDlg').close();if(await record(k,list,d,{bull,group:$('e-ani').value})&&old)await put('moves',old,null)};
+// paste a herd: number, calved, bred, P
+const pd=x=>{x=(x||'').trim();if(!x)return'';let m=x.match(/^(\d{4})-(\d\d?)-(\d\d?)$/),y,a,b;if(m)[,y,a,b]=m;else if(m=x.match(/^(\d\d?)[\/-](\d\d?)[\/-](\d{4}|\d\d)$/))[,a,b,y]=m;else return null;
+  y=+y<100?2000+ +y:+y;const d=new Date(y,a-1,+b,12);if(d.getMonth()!==a-1||y<2000)return null;const s=d.toLocaleDateString('en-CA');return s>today?null:s};
+function parseHerd(){const ok=[],bad=[];$('h-text').value.split('\n').forEach((l,i)=>{if(!l.trim())return;const c=l.split(/[\t,;]/).map(x=>x.trim());if(!ok.length&&!bad.length&&!/\d/.test(l))return;
+  const calved=pd(c[1]),bred=pd(c[2]),p=(c[3]||'').toUpperCase(),preg=/^(P|PREG|PREGNANT|PREÑADA|Y|YES|SI|SÍ)$/.test(p),op=/^(|O|OPEN|VAC[IÍ]A|N|NO|B|BRED)$/.test(p);
+  if(!c[0]||c[0].length>20||calved===null||bred===null||(!preg&&!op)||(calved&&bred&&bred<calved))bad.push(i+1);else ok.push({l,d:{kind:'start',animal:key(c[0]),group:calved?'cow':'heifer',calved,bred,preg}})});return{ok,bad}}
+const herdSay=()=>{const {ok,bad}=parseHerd();$('h-say').textContent=ok.length||bad.length?L().herdOk(ok.length)+(bad.length?L().herdBad(bad.slice(0,8).join(', ')):''):'';$('h-go').disabled=!ok.length||!!bad.length};
+$('h-text').oninput=herdSay;$('herdAdd').onclick=()=>{herdSay();$('herdDlg').showModal()};
+$('herdForm').onsubmit=async e=>{e.preventDefault();const {ok:a,bad}=parseHerd();if(!a.length||bad.length)return;$('h-go').disabled=true;let i=0;bulk=true;
+  try{for(;i<a.length;i++){const d={...a[i].d,date:today,at:Date.now(),who:$('who').value.trim()},id=('h-'+[d.animal,d.calved,d.bred].join('-')).replace(/[^A-Za-z0-9-]/g,c=>'_'+c.charCodeAt(0).toString(36));$('h-say').textContent=L().herdGo(i+1,a.length);if(!await put('repro',id,d))break}}finally{bulk=false}
+  $('h-text').value=a.slice(i).map(x=>x.l).join('\n');paint();if(i===a.length){$('herdDlg').close();toast(L().herdDone(i),[])}else{$('h-say').textContent=L().fail;$('h-go').disabled=false}};
 async function move(b,kind,n,date,cow,animal){
   const id=nid();if(!await put('moves',id,{bull:b.id,name:b.name,type:b.type||'conv',kind,n,date,at:Date.now(),who:$('who').value.trim(),cow:cow||'',...(kind==='used'?{animal}:{})}))return;
-  lastMove=id;$('toastText').textContent=L().saved(L().v[kind](n)+(animal?', '+L().word[animal]:''),b.name);$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000);
+  toast(L().saved(L().v[kind](n)+(animal?', '+L().word[animal]:''),b.name),[['moves',id]]);if(kind==='used'&&n===1&&!cow){lastMove={id,b,animal,date};$('addNum').hidden=false}
 }
 const arm=(b,txt)=>{if(b.classList.contains('arm'))return true;b.classList.add('arm','bad');b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');if(b.dataset.rm){b.classList.remove('bad');b.textContent=L().rm}else b.textContent=L().del}},3500);return false};
 
@@ -294,12 +491,18 @@ document.addEventListener('click',e=>{
   if(b.dataset.ani!==undefined){ani=b.dataset.ani;return usage(...lastU)}
   if(b.dataset.only){only=only===b.dataset.only?'':b.dataset.only;return usage(...lastU)}
   if(b.classList.contains('x'))return b.closest('dialog').close();
-  if(b.dataset.rm){if(arm(b,L().rmArm))put('moves',b.dataset.rm,null);return}
+  if(b.dataset.rm){if(arm(b,L().rmArm))put(b.dataset.coll||'moves',b.dataset.rm,null);return}
+  if(b.dataset.tab){tab=b.dataset.tab;history.replaceState(null,'','#'+tab);return paint()}
+  if(b.dataset.rani!==undefined){rani=b.dataset.rani;return paint()}
+  if(b.dataset.more){openL[b.dataset.more]=1;return paint()}
+  if(b.dataset.ev){const k=b.dataset.ev,no=b.dataset.no;if(k==='bred')return openEv('bred',no);b.disabled=true;record(k,[no],today).finally(()=>{b.disabled=false});return}
   const x=b.dataset.a&&src().bulls.find(v=>v.id===b.dataset.id);if(!x)return;
   if(b.dataset.a==='one'){b.disabled=true;move(x,'used',1,today,'',b.dataset.w).finally(()=>{b.disabled=false})}else if(b.dataset.a==='edit')openBull(x);else openMove(x,b.dataset.a);
 });
 $('add').onclick=()=>openBull(null);$('demoOn').onclick=()=>{demo=example();paint()};$('demoOff').onclick=()=>{demo=null;$('toast').hidden=true;paint()};
-$('undo').onclick=()=>{$('toast').hidden=true;if(lastMove)put('moves',lastMove,null);lastMove=null};
+$('undo').onclick=async()=>{$('toast').hidden=true;const u=undoL;undoL=[];lastMove=null;for(const[c,i]of u)await put(c,i,null)};
+$('addNum').onclick=()=>{const m=lastMove;$('toast').hidden=true;if(m)openEv('bred','',{swap:m.id,bull:m.b.id,group:m.animal,date:m.date})};
+$('rec').onclick=()=>openEv('bred');$('find').oninput=()=>findPaint(null,live()&&(demo||got.r));
 $('older').onclick=()=>{shown+=20;paint()};
 $('lang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('st.lang',lang);paint()};
 $('who').value=ls.get('st.who');$('who').oninput=()=>ls.set('st.who',$('who').value.trim());
@@ -311,7 +514,7 @@ paint();
   const u=await c.use('user').catch(()=>null);if(u&&await u.can('data.write')===false){ok=false;note='ro'}
   const bad=()=>{note='load';paint()},tm=setTimeout(()=>{if(!got.b||!got.m)bad()},10000);
   const on=(n,k,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(s.docs.length||!s.metadata.fromCache)got[k]=1;if(got.b&&got.m){clearTimeout(tm);if(note==='load')note=''}paint()},bad);
-  on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);
+  on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);on('repro','r',v=>repro=v);
 })();
 }
 </script>
