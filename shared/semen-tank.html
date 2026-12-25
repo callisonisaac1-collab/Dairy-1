@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Semen tank</title>
-<meta name="claude:search" content="A shared semen tank inventory for a dairy. A nitrogen tank seen from above shows every canister and its straws as colored dots. The crew taps to take a straw out, adds deliveries and tank counts, and sees days left, run-out dates and what to order. English and Spanish. Straw inventory, AI tank log, breeding supplies tracker.">
+<meta name="claude:search" content="A shared semen tank inventory for a dairy. A nitrogen tank seen from above shows every canister and its straws as colored dots. The crew taps to take a straw out, adds deliveries and tank counts, and sees days left, run-out dates and what to order, and a chart of straws used by day, week or month split into sexed, Angus or beef, and conventional. English and Spanish. Straw inventory, AI tank log, breeding supplies tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -65,12 +65,21 @@ button:disabled{opacity:.5}
 .more{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
 .sel-row{background:linear-gradient(var(--ice),var(--ice)) no-repeat;background-size:100% 100%;box-shadow:-16px 0 0 var(--ice),16px 0 0 var(--ice)}
 .sel-row .sm,.sel-row small{color:var(--ink)!important}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 48px}
-#bars{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:1.5px solid var(--ink);margin-top:14px}
-#bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;outline-offset:0}
-#bars div:hover,#bars div:focus{background:var(--line)}
-#bars i{display:block;border-radius:2px}
-.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 14px}.seg [aria-pressed=true]{background:var(--go);color:var(--goink)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.types button{border-radius:14px;border:2px solid var(--line);text-align:left;padding:12px 14px;font-weight:400;font-size:15px;line-height:1.3}
+.types button[aria-pressed=true]{border-color:var(--ink)}
+.types b{display:block;font-size:34px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.types em{font-style:normal;color:var(--mut);font-size:14px;display:block}
+#chart{position:relative;height:340px}#chart svg{display:block;width:100%;height:100%}
+#chart text{font-size:13px;fill:var(--mut)}#chart .tot{fill:var(--ink);font-weight:650;text-anchor:middle}
+#chart .hit{fill:transparent;outline:none}#chart .hit:hover,#chart .hit:focus{fill:var(--ink);fill-opacity:.08}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.tip b{display:block}.tip .dot{margin-right:6px;box-shadow:0 0 0 1.5px var(--bg)}
+.h3{font-size:20px;line-height:1.2;margin:28px 0 8px}
+.ub{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 44px;gap:14px;align-items:center;padding:6px 0}
+.ub span:first-child{overflow-wrap:anywhere;font-weight:600}.ub b{text-align:right;font-variant-numeric:tabular-nums}
+.ub div{height:18px}.ub i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:3px}
 #log{list-style:none;margin:6px 0 0;padding:0}
 #log li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 #log small{display:block;color:var(--mut);font-size:14px}
@@ -85,9 +94,9 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:end}
 .dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.dlg .sp{flex:1}
 footer{padding-block:28px 90px}
-@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}#tank{max-width:440px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}#tank{max-width:440px}
 .bull{grid-template-columns:44px minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:2/-1;grid-row:2}.bull .use{grid-column:2/-1;justify-self:start}.bull .cnt{text-align:right}}
-@media(max-width:520px){.can .full{display:none}.can .num{display:inline}.can .tag{font-size:17px}.figs{gap:8px 22px}.figs b{font-size:28px}}
+@media(max-width:520px){.ub{grid-template-columns:112px minmax(0,1fr) 40px;gap:10px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.can .full{display:none}.can .num{display:inline}.can .tag{font-size:17px}.figs{gap:8px 22px}.figs b{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
 </style>
 </head>
@@ -102,16 +111,18 @@ footer{padding-block:28px 90px}
       <p id="sub"></p>
       <div class="figs" id="figs"></div>
       <div class="row"><button class="go" id="add" data-t="addBull">Add a bull</button><button id="demoOn" data-t="demoOn">Show me an example</button></div>
-      <div class="key"><span><i class="sexed"></i><span data-t="sexed">Sexed</span></span><span><i class="conv"></i><span data-t="conv">Conventional</span></span><span><i class="beef"></i><span data-t="beef">Beef</span></span><span id="per"></span></div>
+      <div class="key"><span><i class="sexed"></i><span data-t="sexed">Sexed</span></span><span><i class="conv"></i><span data-t="conv">Conventional</span></span><span><i class="beef"></i><span data-t="beef">Angus / beef</span></span><span id="per"></span></div>
     </div>
   </div>
 </div></header>
 <main class="band" id="main" hidden><div class="in">
+  <section class="sec" id="usage"><div class="sech"><div><h2 data-t="usedT">Straws used</h2><p class="sm" id="span"></p></div><div class="seg" id="range" role="group"></div></div>
+    <div class="types" id="types"></div>
+    <div id="chart"></div>
+    <h3 class="h3" id="byT"></h3><div id="byBull"></div>
+  </section>
   <section class="sec"><div class="sech"><div><h2 data-t="bulls">Bulls, soonest to run out first</h2><p class="sm" id="pace"></p></div><label style="margin:0"><span data-t="who">Your name (saved with what you log)</span><input id="who" maxlength="30" autocomplete="name"></label></div><div id="list"></div></section>
-  <div class="two sec">
-    <section><h2 data-t="daily">Straws used each day</h2><p class="sm" id="read"></p><div id="bars"></div><div class="ax"><span id="ax0"></span><span id="ax1"></span></div></section>
-    <section><h2 data-t="recent">In and out</h2><ul id="log"></ul><button class="txt" id="older" data-t="older" hidden>Show older</button></section>
-  </div>
+  <section class="sec"><h2 data-t="recent">In and out</h2><ul id="log"></ul><button class="txt" id="older" data-t="older" hidden>Show older</button></section>
 </div></main>
 <footer class="band"><div class="in sm"><p data-t="how"></p></div></footer>
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo" data-t="undo">Undo</button></div>
@@ -137,8 +148,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const p1=(n,a,b)=>n===1?a:b;
 const T={
-en:{name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an example',demoOff:'Close example',sexed:'Sexed',conv:'Conventional',beef:'Beef',
- bulls:'Bulls, soonest to run out first',who:'Your name (saved with what you log)',daily:'Straws used each day',recent:'In and out',older:'Show older',undo:'Undo',
+en:{name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an example',demoOff:'Close example',sexed:'Sexed',conv:'Conventional',beef:'Angus / beef',
+ bulls:'Bulls, soonest to run out first',who:'Your name (saved with what you log)',usedT:'Straws used',rng:['7 days','30 days','13 weeks','12 months'],per4:['each day','each day','each week','each month'],span:(a,b,p)=>`${a} to ${b}, ${p}`,share:p=>`${p}% of straws used`,byT:'Used by bull',none:'No straws used in this time.',wk:d=>`Week of ${d}`,all:'Total',recent:'In and out',older:'Show older',undo:'Undo',
  how:'Straws on hand = the last tank count, plus straws received, minus straws taken out. Days left use each bull’s average use over the last 30 days. Dates move forward by themselves every day.',
  fName:'Bull name',fCode:'NAAB code (optional)',fType:'Semen type',fCan:'Canister',fCost:'Cost per straw, $ (optional)',fStart:'Straws in the tank now',fMin:'Order when under (days left)',del:'Delete bull',delArm:'Tap again to delete',cancel:'Cancel',save:'Save',
  fN:'Straws',fDate:'Date',fCow:'Cow number (optional)',newBull:'Add a bull',editBull:'Edit bull',
@@ -150,11 +161,11 @@ en:{name:'Semen tank',other:'Español',addBull:'Add a bull',demoOn:'Show me an e
  subOk:b=>b?`${b.name} runs out first, in about ${b.days} days.`:'Run-out dates show once straws are taken out.',
  fOn:'straws in the tank',fUse:'used in 30 days',fVal:'value',per:n=>`Each dot is ${n} straws`,per1:'Each dot is one straw',
  left:'straws',days:(d,x)=>`${d} ${p1(d,'day','days')} left, out ${x}`,noUse:'No straws used in 30 days',out:'Out of straws',neg:'Below zero: do a tank count',ord:n=>`. Order ${n} for 60 days`,few:'Under 10 straws',
- asof:d=>`Today, ${d}`,read:(d,n)=>`${d}: ${n} ${p1(n,'straw','straws')} used`,readAll:n=>`${n} in the last 30 days`,noLog:'Nothing logged yet.',
+ asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},cow:c=>`cow ${c}`,rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…',can:(i,t)=>`Canister ${i}: ${t}`,mt:'empty',tank:'Tank from above'},
-es:{name:'Tanque de semen',other:'English',addBull:'Añadir un toro',demoOn:'Ver un ejemplo',demoOff:'Cerrar ejemplo',sexed:'Sexado',conv:'Convencional',beef:'Carne',
- bulls:'Toros, primero los que se acaban antes',who:'Tu nombre (se guarda con lo que registras)',daily:'Pajillas usadas cada día',recent:'Entradas y salidas',older:'Ver más antiguas',undo:'Deshacer',
+es:{name:'Tanque de semen',other:'English',addBull:'Añadir un toro',demoOn:'Ver un ejemplo',demoOff:'Cerrar ejemplo',sexed:'Sexado',conv:'Convencional',beef:'Angus / carne',
+ bulls:'Toros, primero los que se acaban antes',who:'Tu nombre (se guarda con lo que registras)',usedT:'Pajillas usadas',rng:['7 días','30 días','13 semanas','12 meses'],per4:['cada día','cada día','cada semana','cada mes'],span:(a,b,p)=>`${a} a ${b}, ${p}`,share:p=>`${p}% de las usadas`,byT:'Usadas por toro',none:'No se usaron pajillas en este tiempo.',wk:d=>`Semana del ${d}`,all:'Total',recent:'Entradas y salidas',older:'Ver más antiguas',undo:'Deshacer',
  how:'Pajillas en el tanque = el último conteo, más las recibidas, menos las sacadas. Los días que quedan usan el promedio de cada toro en los últimos 30 días. Las fechas avanzan solas cada día.',
  fName:'Nombre del toro',fCode:'Código NAAB (opcional)',fType:'Tipo de semen',fCan:'Canastilla',fCost:'Costo por pajilla, $ (opcional)',fStart:'Pajillas en el tanque ahora',fMin:'Pedir con menos de (días)',del:'Eliminar toro',delArm:'Toca otra vez para eliminar',cancel:'Cancelar',save:'Guardar',
  fN:'Pajillas',fDate:'Fecha',fCow:'Número de vaca (opcional)',newBull:'Añadir un toro',editBull:'Editar toro',
@@ -166,7 +177,7 @@ es:{name:'Tanque de semen',other:'English',addBull:'Añadir un toro',demoOn:'Ver
  subOk:b=>b?`${b.name} se acaba primero, en unos ${b.days} días.`:'Las fechas aparecen cuando se empiecen a sacar pajillas.',
  fOn:'pajillas en el tanque',fUse:'usadas en 30 días',fVal:'valor',per:n=>`Cada punto son ${n} pajillas`,per1:'Cada punto es una pajilla',
  left:'pajillas',days:(d,x)=>`${p1(d,'Queda','Quedan')} ${d} ${p1(d,'día','días')}, se acaba el ${x}`,noUse:'Sin uso en 30 días',out:'Sin pajillas',neg:'Bajo cero: haz un conteo',ord:n=>`. Pide ${n} para 60 días`,few:'Menos de 10 pajillas',
- asof:d=>`Hoy, ${d}`,read:(d,n)=>`${d}: ${n} ${p1(n,'pajilla usada','pajillas usadas')}`,readAll:n=>`${n} en los últimos 30 días`,noLog:'Aún no hay registros.',
+ asof:d=>`Hoy, ${d}`,noLog:'Aún no hay registros.',
  v:{used:n=>`${n} ${p1(n,'salió','salieron')}`,received:n=>`${n} ${p1(n,'entró','entraron')}`,count:n=>`Conteo: ${n}`},cow:c=>`vaca ${c}`,rm:'Quitar',rmArm:'¿Quitar?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Ejemplo con toros inventados. Aquí no se guarda nada.',ro:'Puedes ver pero no cambiar el tanque. Pide al dueño acceso de colaborador.',fail:'No se guardó. Revisa tu conexión e inténtalo de nuevo.',noDb:'Abre esta página en Claude, con tu cuenta, para usar el tanque.',load:'No se pudo cargar el tanque. Vuelve a abrir la página.',slow:'Conectando…',can:(i,t)=>`Canastilla ${i}: ${t}`,mt:'vacía',tank:'Tanque visto desde arriba'}};
 let lang=ls.get('st.lang')||((navigator.language||'').startsWith('es')?'es':'en');
@@ -181,6 +192,7 @@ function example(){
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   const b=[['Ridgeline','sexed',1,45,150,.9],['Northfield','sexed',2,42,95,1.2],['Granite','conv',3,24,60,.7],['Angus 114','beef',4,16,130,1.1],['SimAngus 208','beef',5,18,34,.8]].map(([name,type,can,cost,n,p],i)=>({id:'x'+i,name,type,can,cost,min:30,code:'',n,p}));
   const m=[];b.forEach(x=>{m.push({id:'c'+x.id,bull:x.id,kind:'count',n:x.n,date:day(-34),at:0});for(let d=-33;d<=0;d++){const n=Math.floor(x.p+r());if(n)m.push({id:x.id+d,bull:x.id,kind:'used',n,date:day(d),at:d+100,who:['Luis','Maria'][Math.floor(r()*2)]})}});
+  b.forEach(x=>{for(let d=-330;d<-34;d++){const n=Math.floor(x.p*(1+.35*Math.sin(d/40+x.can))+r());if(n)m.push({id:x.id+d,bull:x.id,kind:'used',n,date:day(d),at:d})}});
   return{bulls:b,moves:m};
 }
 const src=()=>demo||{bulls,moves};
@@ -193,7 +205,7 @@ function stats(){
     const u=us.filter(m=>m.bull===b.id&&m.date>=from).reduce((a,m)=>a+ +m.n,0),pace=u/win,days=u?Math.max(0,Math.floor(on/pace)):null,min=+b.min||30;
     return{...b,on,u,pace,days,out:days!==null&&on>0?day(days):null,low:on<10||(days!==null&&days<min),order:u?Math.max(0,Math.ceil(pace*60-Math.max(0,on))):0};
   }).sort((a,b)=>(b.on<=0)-(a.on<=0)||(a.days??1e9)-(b.days??1e9)||a.on-b.on);
-  return{rows,us:us.filter(m=>m.date>=from),valid};
+  return{rows,us,valid};
 }
 const live=()=>demo||(ok&&db&&got.b&&got.m);
 
@@ -207,7 +219,7 @@ function paint(){
   else if(!rows.length){$('head').textContent=t.empty;$('sub').textContent=t.emptySub}
   else{$('head').textContent=!low.length?t.noneOrder:low.length===1?t.order1(low[0].name):t.orderN(low[0].name,low.length-1);
     $('sub').textContent=low.length?t.subLow(low[0]):t.subOk(rows.find(r=>r.days!==null))}
-  const tot=rows.reduce((a,r)=>a+Math.max(0,r.on),0),u30=rows.reduce((a,r)=>a+r.u,0),val=rows.reduce((a,r)=>a+Math.max(0,r.on)*(+r.cost||0),0);
+  const tot=rows.reduce((a,r)=>a+Math.max(0,r.on),0),u30=us.filter(m=>m.date>=day(-29)).reduce((a,m)=>a+ +m.n,0),val=rows.reduce((a,r)=>a+Math.max(0,r.on)*(+r.cost||0),0);
   $('figs').innerHTML=rows.length?[[nf(tot),t.fOn],[nf(u30),t.fUse],...(val?[['$'+nf(val),t.fVal]]:[])].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join(''):'';
   drawTank(rows);
   $('pace').textContent=t.asof(fd(today,{weekday:'long',month:'long',day:'numeric'}));
@@ -218,15 +230,45 @@ function paint(){
     <div class="cnt">${nf(r.on)}<small>${t.left}</small></div>
     <div class="days"><div class="meter"><i style="width:${r.days===null?(r.on>0?100:0):Math.min(100,r.days/mx*100)}%"></i></div><div class="sm"><span class="say">${say}</span>${r.low&&r.order?t.ord(r.order):''}</div></div>
     ${can?`<button class="go use" data-a="one" data-id="${esc(r.id)}">${t.use}</button><div class="more">${['used','received','count','edit'].map(a=>`<button class="txt" data-a="${a}" data-id="${esc(r.id)}">${t[a]}</button>`).join('')}</div>`:''}</article>`}).join('');
-  // daily bars
-  const ty=Object.fromEntries(rows.map(r=>[r.id,r.type])),ds=[...Array(30)].map((_,i)=>{const d=day(i-29),o={d,sexed:0,conv:0,beef:0,n:0};us.forEach(m=>{if(m.date===d&&ty[m.bull]){o[ty[m.bull]]+=+m.n;o.n+=+m.n}});return o}),h=Math.max(1,...ds.map(o=>o.n));
-  $('bars').innerHTML=ds.map(o=>`<div tabindex="0" role="img" data-r="${esc(t.read(fd(o.d),o.n))}" aria-label="${esc(t.read(fd(o.d),o.n))}">${['beef','conv','sexed'].map(k=>o[k]?`<i class="${k}" style="height:${o[k]/h*92}%"></i>`:'').join('')}</div>`).join('');
-  $('read').textContent=t.readAll(nf(u30));$('ax0').textContent=fd(ds[0].d);$('ax1').textContent=fd(ds[29].d);
+  usage(rows,us);
   // log
-  const nm=Object.fromEntries(rows.map(r=>[r.id,r.name])),lg=valid.filter(m=>nm[m.bull]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
-  $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull])}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),m.who,m.cow&&t.cow(m.cow)].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
+  const nm=Object.fromEntries(rows.map(r=>[r.id,r.name])),lg=valid.filter(m=>nm[m.bull]||m.name).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
+  $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull]||m.name)}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),m.who,m.cow&&t.cow(m.cow)].filter(Boolean).join(' · '))}</small></div>${can?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
   $('older').hidden=lg.length<=shown;
 }
+const KS=['sexed','beef','conv'];
+let rng=+(ls.get('st.rng')||1),only='',lastU=null;if(!(rng>=0&&rng<4))rng=1;
+function bins(){
+  const t=L(),n=[7,30,13,12][rng],md={month:'short',day:'numeric'};
+  if(rng<2)return[...Array(n)].map((_,i)=>{const a=day(i-n+1);return{a,z:a,x:fd(a,md),l:fd(a,{weekday:'long',...md})}});
+  if(rng===2)return[...Array(n)].map((_,i)=>{const a=day((i-n+1)*7-6);return{a,z:day((i-n+1)*7),x:fd(a,md),l:t.wk(fd(a,md))}});
+  const d0=D(today);return[...Array(n)].map((_,i)=>{const d=new Date(d0.getFullYear(),d0.getMonth()-n+1+i,1,12),e=new Date(d.getFullYear(),d.getMonth()+1,0,12),a=d.toLocaleDateString('en-CA'),z=e.toLocaleDateString('en-CA');return{a,z:z>today?today:z,x:fd(a,{month:'short'}),l:fd(a,{month:'long',year:'numeric'})}});
+}
+function usage(rows,us){
+  lastU=[rows,us];const t=L(),B=Object.fromEntries(rows.map(r=>[r.id,r])),kind=m=>{const k=(B[m.bull]||m).type;return KS.includes(k)?k:'conv'};
+  const bs=bins().map(b=>({...b,sexed:0,beef:0,conv:0})),tot={sexed:0,beef:0,conv:0},per={};
+  us.forEach(m=>{const b=bs.find(b=>m.date>=b.a&&m.date<=b.z);if(!b)return;const k=kind(m),n=+m.n;b[k]+=n;tot[k]+=n;const id=m.bull,p=per[id]=per[id]||{name:(B[id]||m).name||'?',k,n:0};p.n+=n});
+  const sum=KS.reduce((a,k)=>a+tot[k],0),ks=only?[only]:KS;
+  $('range').innerHTML=t.rng.map((x,i)=>`<button data-rng="${i}" aria-pressed="${i===rng}">${x}</button>`).join('');
+  $('span').textContent=t.span(fd(bs[0].a),fd(today),t.per4[rng]);
+  $('types').innerHTML=KS.map(k=>`<button data-only="${k}" aria-pressed="${only===k}"><b>${nf(tot[k])}</b><i class="dot ${k}"></i>${t[k]}<em>${t.share(sum?Math.round(tot[k]/sum*100):0)}</em></button>`).join('');
+  // chart
+  const el=$('chart'),W=el.clientWidth||600,H=el.clientHeight||340,l=34,top=22,bot=H-28,mx=Math.max(1,...bs.map(b=>ks.reduce((a,k)=>a+b[k],0)));
+  const raw=mx/4,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(v=>v*mag>=raw)*mag),hi=Math.ceil(mx/step)*step,y=v=>bot-(bot-top)*v/hi,cw=(W-l)/bs.length,bw=Math.min(56,cw*.74);
+  let g='';for(let v=0;v<=hi;v+=step)g+=`<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v?'line':'ink'})"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const ev=Math.ceil(54/cw);
+  bs.forEach((b,i)=>{const c=l+cw*(i+.5);let v=0;ks.forEach(k=>{if(!b[k])return;const y1=y(v),y2=y(v+b[k]);g+=`<rect x="${c-bw/2}" y="${y2+(v+b[k]?1:0)}" width="${bw}" height="${Math.max(1,y1-y2-2)}" rx="2" fill="var(--${k})"/>`;v+=b[k]});
+    if(v&&cw>=20)g+=`<text class="tot" x="${c}" y="${y(v)-6}">${v}</text>`;
+    if((bs.length-1-i)%ev===0)g+=`<text x="${i===bs.length-1&&cw<54?W:c}" y="${H-8}" text-anchor="${i===bs.length-1&&cw<54?'end':'middle'}">${esc(b.x)}</text>`;
+    g+=`<rect class="hit" tabindex="0" role="img" data-i="${i}" x="${l+cw*i}" y="${top-20}" width="${cw}" height="${bot-top+20}" aria-label="${esc(b.l+': '+ks.map(k=>`${t[k]} ${b[k]}`).join(', '))}"/>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${t.usedT}">${g}</svg>${sum?'':`<p class="tip" style="left:${l+10}px;top:40%">${t.none}</p>`}<div class="tip" id="tip" hidden></div>`;
+  const show=e=>{const r=e.target.closest('.hit'),tp=$('tip');if(!r)return;const i=+r.dataset.i,b=bs[i];tp.innerHTML=`<b>${esc(b.l)}</b>${ks.map(k=>`<div><i class="dot ${k}"></i>${t[k]}: ${b[k]}</div>`).join('')}${only?'':`<div>${t.all}: ${KS.reduce((a,k)=>a+b[k],0)}</div>`}`;tp.hidden=false;const c=l+cw*(i+.5),w=tp.offsetWidth;tp.style.left=Math.max(0,c+cw/2+8+w<=W?c+cw/2+8:c-cw/2-8-w)+'px'};
+  el.onpointerover=show;el.onfocusin=show;el.onclick=show;el.onpointerleave=el.onfocusout=()=>{$('tip').hidden=true};
+  // by bull
+  const pb=Object.values(per).filter(p=>!only||p.k===only).sort((a,b)=>b.n-a.n),pm=Math.max(1,...pb.map(p=>p.n));
+  $('byT').textContent=pb.length?t.byT:'';$('byBull').innerHTML=pb.map(p=>`<div class="ub"><span>${esc(p.name)}</span><div><i class="${p.k}" style="width:${p.n/pm*100}%"></i></div><b>${nf(p.n)}</b></div>`).join('');
+}
+const usageRO=new ResizeObserver(()=>{if(lastU&&$('chart').clientWidth!==usageRO.w){usageRO.w=$('chart').clientWidth;usage(...lastU)}});usageRO.observe($('chart'));
 function drawTank(rows){
   const t=L(),N=Math.max(6,...rows.map(r=>+r.can||1)),C=230,R=N>8?146:134,r=Math.min(63,R*Math.sin(Math.PI/N)-5);
   const by=[...Array(N)].map((_,i)=>rows.filter(b=>(+b.can||1)===i+1)),sum=l=>l.reduce((a,b)=>a+Math.max(0,b.on),0),per=Math.max(1,Math.ceil(Math.max(0,...by.map(sum))/320));
@@ -253,7 +295,7 @@ async function put(coll,id,data){
 }
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 async function move(b,kind,n,date,cow){
-  const id=nid();if(!await put('moves',id,{bull:b.id,kind,n,date,at:Date.now(),who:$('who').value.trim(),cow:cow||''}))return;
+  const id=nid();if(!await put('moves',id,{bull:b.id,name:b.name,type:b.type||'conv',kind,n,date,at:Date.now(),who:$('who').value.trim(),cow:cow||''}))return;
   lastMove=id;$('toastText').textContent=L().saved(L().v[kind](n),b.name);$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000);
 }
 const arm=(b,txt)=>{if(b.classList.contains('arm'))return true;b.classList.add('arm','bad');b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');if(b.dataset.rm){b.classList.remove('bad');b.textContent=L().rm}else b.textContent=L().del}},3500);return false};
@@ -266,7 +308,7 @@ function openBull(b){
 }
 $('bullForm').onsubmit=async e=>{e.preventDefault();const name=$('b-name').value.trim();if(!name)return;
   const d={name,code:$('b-code').value.trim(),type:$('b-type').value,can:+$('b-can').value,cost:$('b-cost').value===''?null:+$('b-cost').value,min:+$('b-min').value||30},id=edit?edit.id:nid(),n=+$('b-start').value||0,isNew=!edit;
-  $('bullDlg').close();if(await put('bulls',id,d)&&isNew)await move({id,name},'count',n,today)};
+  $('bullDlg').close();if(await put('bulls',id,d)&&isNew)await move({id,name,type:d.type},'count',n,today)};
 $('b-del').onclick=async e=>{if(!arm(e.target,L().delArm))return;const id=edit.id;$('bullDlg').close();await put('bulls',id,null)};
 function openMove(b,kind){act={b,kind};$('moveTitle').textContent=b.name+': '+L()[kind].replace('…','');$('moveHelp').textContent=L()[{used:'hUsed',received:'hReceived',count:'hCount'}[kind]];$('m-n').value='';$('m-n').min=kind==='count'?0:1;$('m-date').value=today;$('m-date').max=today;$('m-cow').value='';$('m-cow-l').hidden=kind!=='used';$('moveDlg').showModal()}
 $('moveForm').onsubmit=e=>{e.preventDefault();const n=Math.round(+$('m-n').value),d=$('m-date').value;if(!d||d>today||d<'2000')return;$('moveDlg').close();move(act.b,act.kind,n,d,$('m-cow').value.trim())};
@@ -274,6 +316,8 @@ $('moveForm').onsubmit=e=>{e.preventDefault();const n=Math.round(+$('m-n').value
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-can]');if(c)return pick(+c.dataset.can);
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rng){rng=+b.dataset.rng;ls.set('st.rng',rng);return usage(...lastU)}
+  if(b.dataset.only){only=only===b.dataset.only?'':b.dataset.only;return usage(...lastU)}
   if(b.classList.contains('x'))return b.closest('dialog').close();
   if(b.dataset.rm){if(arm(b,L().rmArm))put('moves',b.dataset.rm,null);return}
   const x=b.dataset.a&&src().bulls.find(v=>v.id===b.dataset.id);if(!x)return;
@@ -281,7 +325,6 @@ document.addEventListener('click',e=>{
 });
 function pick(n){const l=stats().rows.filter(r=>(+r.can||1)===n);if(!l.length)return;const i=l.findIndex(r=>r.id===sel);sel=l[(i+1)%l.length].id;paint();$('bull-'+sel).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 $('tank').addEventListener('keydown',e=>{const c=e.target.closest('[data-can]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+c.dataset.can)}});
-const rd=e=>{const d=e.target.closest('[data-r]');if(d)$('read').textContent=d.dataset.r};['pointerover','focusin','click'].forEach(k=>$('bars').addEventListener(k,rd));
 $('add').onclick=()=>openBull(null);$('demoOn').onclick=()=>{demo=example();paint()};$('demoOff').onclick=()=>{demo=null;sel=null;$('toast').hidden=true;paint()};
 $('undo').onclick=()=>{$('toast').hidden=true;if(lastMove)put('moves',lastMove,null);lastMove=null};
 $('older').onclick=()=>{shown+=20;paint()};
