@@ -25,4 +25,4 @@ Data is stored in your browser (localStorage). Each device keeps its own copy, s
 
 ## Semen tank
 
-`shared/semen-tank.html` is a separate shared page, also hosted on claude.ai, for the semen inventory. The team taps **Take 1 out** for each straw used, and adds deliveries and tank counts. Days left, run-out dates and what to order update every day. A chart shows straws used by day, week or month, split into sexed, Angus/beef and conventional. It has the same English/Español switch. Give people **Contributor** access so they can log straws.
+`shared/semen-tank.html` is a separate shared page, also hosted on claude.ai, for the semen inventory. The team taps **1 for heifer** or **1 for cow** for each straw used, and adds deliveries and tank counts. Days left, run-out dates and what to order update every day. A chart shows straws used by day, week or month, split into sexed, Angus/beef and conventional, for all animals, heifers or cows. It has the same English/Español switch. Give people **Contributor** access so they can log straws.
