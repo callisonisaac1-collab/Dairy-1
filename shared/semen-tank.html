@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Semen tank</title>
-<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. A Reproduction tab lists animals to preg check and due to calve, with pregnancy rate and conception rate. Imports DairyComp 305 report files. English and Spanish. Straw inventory, AI breeding, herd reproduction tracker.">
+<meta name="claude:search" content="A shared semen inventory for a dairy. A large chart shows straws used by day, week or month, split into sexed, Angus or beef, and conventional, for all animals, heifers only or cows only. The crew taps to take a straw out for a heifer or a cow, adds deliveries and tank counts, and sees days left, run-out dates and what to order. A Reproduction tab lists animals to preg check and due to calve, with pregnancy rate and conception rate. A Months tab compares any two months for every number. Imports DairyComp 305 report files. English and Spanish. Straw inventory, AI breeding, herd reproduction tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -57,6 +57,11 @@ code{font:14px/1.5 ui-monospace,monospace;background:var(--line);border-radius:5
 #dcOut{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#dcSum{font-weight:600}#dcWarn{color:var(--red);margin-top:6px}#dcCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
 #dcSires label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin-top:6px;color:var(--ink);font-size:15px;overflow-wrap:anywhere}#dcSires label select{margin:0}
 input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit;font-weight:600;color:inherit;background:transparent;border:1.5px solid var(--ink);border-radius:16px;padding:4px 12px;margin-right:10px}
+.mpick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}.mpick label{margin:0;flex:0 1 230px}
+.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed;margin-top:6px}.cmp th,.cmp td{padding:7px 0 7px 12px;border-top:1px solid var(--line);text-align:right;font-weight:400;vertical-align:middle}
+.cmp thead th{border:0;font-size:14px;color:var(--mut);vertical-align:bottom}.cmp th:first-child{text-align:left;padding-left:0;width:40%}.cmp td:nth-child(2){font-weight:700;font-size:18px}.cmp small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.cmp th button{border:0;border-radius:8px;padding:6px 8px;margin-left:-8px;text-align:left;font-weight:600;width:100%;overflow-wrap:anywhere}.cmp tr.on th button{background:var(--go);color:var(--goink)}
+#mch{height:280px;margin-top:10px}#mch svg{display:block;width:100%;height:100%}#mch text{font-size:13px;fill:var(--mut)}#mch .tot{fill:var(--ink);font-weight:650}
 textarea{display:block;width:100%;margin-top:4px;min-height:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,monospace;resize:vertical}
 .hero{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:end;justify-content:space-between}.hero .row{margin-top:20px}.hero>:first-child{flex:1 1 420px}
 .figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;margin:0}
@@ -109,7 +114,7 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 .dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.dlg .sp{flex:1}
 footer{padding-block:28px 90px}
 @media(max-width:860px){.todo,.two,.todo.one ul{grid-template-columns:minmax(0,1fr)}.bull{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bull .days{grid-column:1/-1;grid-row:2}.bull .use{grid-column:1/-1;justify-self:start}.bull .cnt{text-align:right}}
-@media(max-width:520px){.ub{grid-template-columns:108px minmax(0,1fr) 48px;gap:10px}.ub span:first-child{font-size:15px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.figs{gap:8px 22px}.figs b{font-size:28px}}
+@media(max-width:520px){.mpick label{flex:1 1 100%}.cmp th,.cmp td{padding-left:6px;font-size:15px}.cmp th:first-child{width:39%}.cmp th button{font-size:14px;padding:6px 4px 6px 8px}.cmp td:nth-child(2){font-size:16px}#mch{height:230px}.ub{grid-template-columns:108px minmax(0,1fr) 48px;gap:10px}.ub span:first-child{font-size:15px}.types{gap:8px}.types button{padding:10px;font-size:13px}.types b{font-size:28px}.types em{font-size:13px}#chart{height:280px}.figs{gap:8px 22px}.figs b{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
 </style>
 </head>
@@ -117,7 +122,7 @@ footer{padding-block:28px 90px}
 <div id="msg" class="band" hidden><div class="in"><span id="msgText"></span><button id="demoOff" data-t="demoOff" hidden></button></div></div>
 <header class="band ice"><div class="in">
   <div class="top"><strong data-t="name">Semen tank</strong><button id="lang" lang="es">Español</button></div>
-  <div class="tabs" role="tablist"><button role="tab" id="t-semen" data-tab="semen" data-t="tabS">Semen</button><button role="tab" id="t-repro" data-tab="repro" data-t="tabR">Reproduction</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-semen" data-tab="semen" data-t="tabS">Semen</button><button role="tab" id="t-repro" data-tab="repro" data-t="tabR">Reproduction</button><button role="tab" id="t-months" data-tab="months" data-t="tabM">Months</button></div>
   <div class="hero">
     <div>
       <h1 id="head">Opening the tank…</h1>
@@ -144,6 +149,13 @@ footer{padding-block:28px 90px}
   <section class="sec"><h2 data-t="prT"></h2><p class="sm" data-t="prH"></p><p class="sm" style="margin-top:8px"><i class="sw"></i><span data-t="prP"></span><i class="sw b"></i><span data-t="prB"></span></p><div id="prc"></div><p id="prSay" role="status"></p><div class="nums" id="nums"></div></section>
   <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div class="row"><span class="sm" id="tbL" data-t="tbL"></span><div class="seg" id="times" role="group" aria-labelledby="tbL"></div></div><div id="cr"></div><div class="todo one" id="tbList"></div></section>
   <section class="sec"><h2 data-t="findT"></h2><label><span data-t="fNum1"></span><input id="find" maxlength="20" autocomplete="off" style="max-width:260px"></label><p id="fSay" style="margin-top:12px"></p><ul id="fEv"></ul></section>
+</div></main>
+<main class="band" id="mmain" hidden><div class="in">
+  <section class="sec"><div class="mpick"><label><span data-t="mA"></span><select id="mA"></select></label><label><span data-t="mB"></span><select id="mB"></select></label></div><p class="sm" id="mNote" style="margin-top:10px"></p></section>
+  <section class="sec"><h2 id="mChT"></h2><p class="sm" data-t="mChH"></p><div id="mch"></div></section>
+  <section class="sec"><h2 data-t="tabS"></h2><table class="cmp" id="mS"></table></section>
+  <section class="sec"><h2 data-t="tabR"></h2><p class="sm" data-t="mRH"></p><table class="cmp" id="mR"></table></section>
+  <section class="sec" id="mBulls"><h2 data-t="byT"></h2><table class="cmp" id="mU"></table></section>
 </div></main>
 <footer class="band"><div class="in sm"><p id="how"></p></div></footer>
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="addNum" data-t="addNum" hidden></button><button id="undo" data-t="undo">Undo</button></div>
@@ -191,7 +203,11 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const p1=(n,a,b)=>+n===1?a:b;
 const T={
-en:{dcT:'Import from DairyComp',auT:'Every day by itself',auWeb:'This runs in the Semen tank app installed on the computer that has DairyComp. In the Claude desktop app on that computer, open this page and choose Install as app from the Share menu. Then open the app and come back here.',auInst:'Install as app',auOpenApp:'Open the app',
+en:{tabM:'Months',mA:'Month',mB:'Compare with',mChH:'Last 12 months. Tap any name below to see it here.',mRH:'Months are by breeding date for conception and pregnancy rates.',mCh:'Change',mHead:(a,b)=>`${a} compared with ${b}`,mNone:'No months to compare yet',mNoneSub:'This fills in as straws, breedings and calvings are recorded or imported.',
+ mSame:(a,b)=>`This month is not over, so the same days are compared: ${a} and ${b}.`,mFull:(a,b)=>`${a} and ${b}.`,mStart:(w,d)=>` ${w} records start ${d}, so earlier numbers are missing or partial.`,mPts:n=>`${n} points`,mWait:'waiting on checks',mSoFar:'so far',
+ mHow:'A dash means there is nothing recorded yet or preg check results are still to come. Conception rate counts breedings at least 32 days old that have a result. The monthly pregnancy rate is pregnancies for every 21 days that a cow was open and past 60 days in milk, so it can differ a little from the Reproduction tab.',
+ mN:{used:'Straws used',sexed:'Sexed',beef:'Angus / beef',conv:'Conventional',uh:'Used on heifers',uc:'Used on cows',cost:'Cost of straws used',rec:'Straws received',on:'Straws in the tank at the end',bred:'Breedings',bh:'Heifers bred',bc:'Cows bred',cr:'Conception rate',crh:'Conception, heifers',crc:'Conception, cows',crs:'Conception, sexed',crb:'Conception, Angus / beef',crv:'Conception, conventional',cr1:'Conception, 1st breeding',spc:'Breedings per pregnancy',pr:'21-day pregnancy rate',hr:'Bred every 21 days',pg:'Preg checks: pregnant',op:'Preg checks: open',calv:'Calvings',dopen:'Days open at pregnancy',dfirst:'Days in milk at first breeding',gone:'Sold or died'},
+ dcT:'Import from DairyComp',auT:'Every day by itself',auWeb:'This runs in the Semen tank app installed on the computer that has DairyComp. In the Claude desktop app on that computer, open this page and choose Install as app from the Share menu. Then open the app and come back here.',auInst:'Install as app',auOpenApp:'Open the app',
  auApp:'The app looks in this folder every 10 minutes and imports each new .csv report. It only reads files in this folder. Leave the app open; it can be minimized.',auDir:'Folder where DairyComp saves the report',auOnB:'Turn on',auOffB:'Turn off',auNow:'Check now',auOpen:'Open folder',
  auS:{on:'On. Waiting for a new report.',off:'Off.',ask:'Claude needs your OK again before the app can read the folder. Tap Check now.',no:'The app was not allowed to read files on this computer, so automatic import is off. You can still pick a file above.',dir:'That folder could not be opened. Check the name.',bad:x=>`${x} could not be imported by itself. Pick it above to see why.`,fail:'The report was read but not saved. It will try again in 10 minutes.',done:(x,d)=>`On. Last report: ${x}, ${d}.`},dcTo:n=>`${n} ${p1(n,'bull','bulls')} to match`,dcSaveB:'Save',auFix:'daily import needs attention',dcH:'Pick a report file saved from DairyComp. You can import the same animals again any time: what is already here is not added twice. Nothing is changed in DairyComp. A straw already taken out here with the same animal number and date is not counted twice, but one without a number is, so stop tapping straws for breedings you import.',dcHow:'How to make the file',
  dcS1:'In DairyComp, type this on the command line:',dcS2:'Choose the events FRESH, BRED, PREG, OPEN, ABORT, SOLD and DIED. Go back 15 months the first time, and at least 60 days after that.',dcS3:'Save the report with the spreadsheet or disk icon, as a .csv file.',dcS4:'A list with one line per cow works too, but gives less history:',
@@ -229,7 +245,11 @@ en:{dcT:'Import from DairyComp',auT:'Every day by itself',auWeb:'This runs in th
  asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…'},
-es:{dcT:'Importar de DairyComp',auT:'Cada día, solo',auWeb:'Esto funciona en la app Semen tank instalada en la computadora que tiene DairyComp. En la app de Claude para computadora, abre esta página y elige Install as app en el menú Share. Luego abre la app y vuelve aquí.',auInst:'Instalar como app',auOpenApp:'Abrir la app',
+es:{tabM:'Meses',mA:'Mes',mB:'Comparar con',mChH:'Últimos 12 meses. Toca un nombre de abajo para verlo aquí.',mRH:'En concepción y preñez, el mes es el de la inseminación.',mCh:'Cambio',mHead:(a,b)=>`${a[0].toUpperCase()+a.slice(1)} comparado con ${b}`,mNone:'Aún no hay meses para comparar',mNoneSub:'Se llena al registrar o importar pajillas, inseminaciones y partos.',
+ mSame:(a,b)=>`Este mes no ha terminado; se comparan los mismos días: ${a} y ${b}.`,mFull:(a,b)=>`${a} y ${b}.`,mStart:(w,d)=>` Los registros de ${w.toLowerCase()} empiezan el ${d}; lo anterior falta o está incompleto.`,mPts:n=>`${n} puntos`,mWait:'faltan chequeos',mSoFar:'hasta hoy',
+ mHow:'Una raya significa que aún no hay registros o faltan chequeos. La concepción cuenta inseminaciones de 32 días o más con resultado. La tasa de preñez mensual son preñeces por cada 21 días que una vaca estuvo vacía y con más de 60 días en leche; puede variar un poco de la pestaña Reproducción.',
+ mN:{used:'Pajillas usadas',sexed:'Sexado',beef:'Angus / carne',conv:'Convencional',uh:'Usadas en vaquillas',uc:'Usadas en vacas',cost:'Costo de pajillas usadas',rec:'Pajillas recibidas',on:'Pajillas en el tanque al final',bred:'Inseminaciones',bh:'Vaquillas inseminadas',bc:'Vacas inseminadas',cr:'Tasa de concepción',crh:'Concepción, vaquillas',crc:'Concepción, vacas',crs:'Concepción, sexado',crb:'Concepción, Angus / carne',crv:'Concepción, convencional',cr1:'Concepción, 1ª inseminación',spc:'Inseminaciones por preñez',pr:'Tasa de preñez de 21 días',hr:'Inseminadas cada 21 días',pg:'Chequeos: preñadas',op:'Chequeos: vacías',calv:'Partos',dopen:'Días abiertos al preñarse',dfirst:'Días en leche a la 1ª inseminación',gone:'Vendidas o muertas'},
+ dcT:'Importar de DairyComp',auT:'Cada día, solo',auWeb:'Esto funciona en la app Semen tank instalada en la computadora que tiene DairyComp. En la app de Claude para computadora, abre esta página y elige Install as app en el menú Share. Luego abre la app y vuelve aquí.',auInst:'Instalar como app',auOpenApp:'Abrir la app',
  auApp:'La app revisa esta carpeta cada 10 minutos e importa cada reporte .csv nuevo. Solo lee archivos de esta carpeta. Deja la app abierta; puede estar minimizada.',auDir:'Carpeta donde DairyComp guarda el reporte',auOnB:'Activar',auOffB:'Desactivar',auNow:'Revisar ahora',auOpen:'Abrir carpeta',
  auS:{on:'Activado. Esperando un reporte nuevo.',off:'Desactivado.',ask:'Claude necesita tu permiso otra vez para leer la carpeta. Toca Revisar ahora.',no:'No se permitió leer archivos en esta computadora; la importación automática está apagada. Aún puedes elegir un archivo arriba.',dir:'No se pudo abrir esa carpeta. Revisa el nombre.',bad:x=>`${x} no se pudo importar solo. Elígelo arriba para ver por qué.`,fail:'El reporte se leyó pero no se guardó. Lo intentará otra vez en 10 minutos.',done:(x,d)=>`Activado. Último reporte: ${x}, ${d}.`},dcTo:n=>`${n} ${p1(n,'toro','toros')} por relacionar`,dcSaveB:'Guardar',auFix:'revisa la importación diaria',dcH:'Elige un reporte guardado de DairyComp. Puedes importar los mismos animales otra vez: lo que ya está no se añade dos veces. En DairyComp no se cambia nada. Una pajilla ya sacada aquí con el mismo animal y fecha no se cuenta dos veces, pero una sin número sí; no toques pajillas de inseminaciones que vas a importar.',dcHow:'Cómo hacer el archivo',
  dcS1:'En DairyComp, escribe esto en la línea de comandos:',dcS2:'Elige los eventos FRESH, BRED, PREG, OPEN, ABORT, SOLD y DIED. La primera vez, 15 meses atrás; después, al menos 60 días.',dcS3:'Guarda el reporte con el icono de hoja de cálculo o de disco, como archivo .csv.',dcS4:'También sirve una lista con una línea por vaca, pero trae menos historia:',
@@ -273,7 +293,7 @@ const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
 let auSt='',au={};try{au=JSON.parse(ls.get('st.auto'))||{}}catch{}
-let tab=location.hash==='#repro'?'repro':'semen',repro=[],dcD=[],sires=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
+let tab={'#repro':'repro','#months':'months'}[location.hash]||'semen',mSel={},mKey='used',mL=null,repro=[],dcD=[],sires=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
 let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
 // ---- example, kept in this tab only
@@ -346,7 +366,7 @@ function paint(){
   const nm=Object.fromEntries(rows.map(r=>[r.id,r.name])),lg=valid.filter(m=>nm[m.bull]||m.name).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);
   $('log').innerHTML=lg.slice(0,shown).map(m=>`<li><div><b>${esc(nm[m.bull]||m.name)}</b> ${esc((t.v[m.kind]||t.v.used)(nf(m.n)*1))}<small>${esc([fd(m.date,{weekday:'short',month:'short',day:'numeric'}),[t.word[m.animal],m.cow].filter(Boolean).join(' '),m.who].filter(Boolean).join(' · '))}</small></div>${can&&!m.dc?`<button class="txt" data-rm="${esc(m.id)}">${t.rm}</button>`:''}</li>`).join('')||`<li>${t.noLog}</li>`;
   $('older').hidden=lg.length<=shown;
-  paintRepro(rows,ready);
+  paintRepro(rows,ready);paintMonths(rows,valid,ready);
 }
 const KS=['sexed','beef','conv'];
 let rng=+(ls.get('st.rng')||1),only='',ani='',lastU=null;if(!(rng>=0&&rng<4))rng=1;
@@ -397,7 +417,7 @@ function herd(){
   (rs||[]).forEach(e=>{const a=key(e.animal),x={at:e.at,ref:['repro',e.id],who:e.who};
     if(e.kind==='start'){const o={...x,start:1,since:e.date};if(e.calved)add(a,{...o,k:'calved',date:e.calved});if(e.bred)add(a,{...o,k:'bred',date:e.bred,group:e.group,done:!!e.preg});if(e.preg)add(a,{...o,k:'preg',date:e.bred||e.date,shown:e.date,force:1});if(!e.calved&&!e.bred&&!e.preg)add(a,{...o,k:'new',date:e.date})}
     else if(e.kind in RK){const b=B[e.bull]||e;add(a,{...x,k:e.kind,date:e.date,group:e.group,bull:b.name,type:b.type})}});
-  const of=sireOf(),F={};dcAnimals().forEach(([a,v])=>{if(v.from)F[a]=v.from;v.ev.forEach(e=>{const r=e.k==='bred'?of(e.s):{};add(a,{k:e.k,date:e.d,at:0,group:e.g,bull:r.name,type:r.type,who:'DairyComp',tb:e.tb,part:e.part,start:e.o,done:e.done,force:e.f,shown:e.sh,since:e.since})})});
+  const of=sireOf(),F={};dcAnimals().forEach(([a,v])=>{if(v.from)F[a]=v.from;v.ev.forEach(e=>{const r=e.k==='bred'?of(e.s):{};add(a,{k:e.k,abort:e.x==='a',date:e.d,at:0,group:e.g,bull:r.name,type:r.type,who:'DairyComp',tb:e.tb,part:e.part,start:e.o,done:e.done,force:e.f,shown:e.sh,since:e.since})})});
   return Object.entries(H).map(([no,ev])=>{
     ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:rk(a)-rk(b)||a.at-b.at);
     const h={no,ev,group:'heifer',calved:null,conc:null,preg:false,gone:null,svc:[],all:[],calvings:[],spans:[],unk:false,since:ev.reduce((a,e)=>{const d=e.since||e.date;return e.since?(a.s=!a.s||d>a.s?d:a.s,a):(a.e=a.e||d,a)},{})};
@@ -506,6 +526,64 @@ async function record(kind,list,date,o={}){
 }
 $('evForm').onsubmit=async e=>{e.preventDefault();const k=$('e-kind').value,list=nums($('e-num').value),d=$('e-date').value;if(!list.length||!d||d>today||d<'2000')return;
   const bull=src().bulls.find(b=>b.id===$('e-bull').value),old=swap;swap=null;$('evDlg').close();if(await record(k,list,d,{bull,group:$('e-ani').value})&&old)await put('moves',old,null)};
+// ---- months side by side. Each metric: [key, format]; n counts, $ money, % rate given as [part, whole], d average, r ratio
+const MS=[['used','n'],['sexed','n'],['beef','n'],['conv','n'],['uh','n'],['uc','n'],['cost','$'],['rec','n'],['on','n']],
+  MR=[['bred','n'],['bh','n'],['bc','n'],['cr','%'],['crh','%'],['crc','%'],['crs','%'],['crb','%'],['crv','%'],['cr1','%'],['spc','r'],['pr','%'],['hr','%'],['pg','n'],['op','n'],['calv','n'],['dopen','d'],['dfirst','d'],['gone','n']],MF=Object.fromEntries([...MS,...MR]);
+const mEnd=m=>{const[y,k]=m.split('-');return new Date(+y,+k,0,12).toLocaleDateString('en-CA')},mBack=(m,n)=>{const[y,k]=m.split('-');return new Date(+y,+k-1-n,1,12).toLocaleDateString('en-CA').slice(0,7)};
+const mName=(m,o)=>fd(m+'-01',{month:'long',...(o?{year:'numeric'}:{})});
+function monthCalc(cx,m,cap){
+  const a=m+'-01',e=mEnd(m);let z=cap?m+'-'+String(Math.min(cap,+e.slice(8))).padStart(2,'0'):e;if(z>today)z=today;const inn=d=>d>=a&&d<=z,o={a,z,bulls:{}},sum=(x,f)=>x.reduce((p,q)=>p+f(q),0);
+  if(cx.s0&&z>=cx.s0){
+    const u=cx.valid.filter(v=>v.kind==='used'&&inn(v.date)),n=v=>+v.n,kd=v=>{const k=(cx.B[v.bull]||v).type;return KS.includes(k)?k:'conv'};
+    o.used=sum(u,n);KS.forEach(k=>o[k]=sum(u.filter(v=>kd(v)===k),n));o.uh=sum(u.filter(v=>v.animal==='heifer'),n);o.uc=sum(u.filter(v=>v.animal==='cow'),n);
+    if(cx.rows.some(r=>+r.cost))o.cost=sum(u,v=>+v.n*(+(cx.B[v.bull]||{}).cost||0));o.rec=sum(cx.valid.filter(v=>v.kind==='received'&&inn(v.date)),n);
+    u.forEach(v=>{const b=o.bulls[v.bull]=o.bulls[v.bull]||{name:(cx.B[v.bull]||v).name||'?',n:0};b.n+=+v.n});
+    let on=null;cx.rows.forEach(r=>{let q=null;cx.by[r.id].forEach(v=>{if(v.date>z)return;if(v.kind==='count')q=+v.n;else if(v.kind==='received')q=(q||0)+ +v.n;else if(q!==null)q-=v.n});if(q!==null)on=(on||0)+Math.max(0,q)});if(on!==null)o.on=on}
+  if(cx.r0&&z>=cx.r0){
+    const sv=cx.sv.filter(v=>inn(v.date)),b=sv.filter(v=>v.date>=v.since),cow=v=>v.group==='cow',res=sv.filter(v=>!v.skip&&v.res&&gap(v.date,today)>=CHECK),rt=f=>{const x=f?res.filter(f):res;return x.length?[x.filter(v=>v.res==='preg').length,x.length]:null},avg=x=>x.length?sum(x,v=>v)/x.length:null;
+    o.bred=b.length;o.bc=b.filter(cow).length;o.bh=o.bred-o.bc;o.cr=rt();o.crh=rt(v=>!cow(v));o.crc=rt(cow);o.crs=rt(v=>v.type==='sexed');o.crb=rt(v=>v.type==='beef');o.crv=rt(v=>v.type==='conv');o.cr1=rt(v=>v.no===1);
+    o.spc=o.cr&&o.cr[0]?o.cr[1]/o.cr[0]:null;o.wait=gap(z,today)<CHECK;
+    const E=cx.ev.filter(e=>inn(e.shown||e.date));o.pg=E.filter(e=>e.k==='preg').length;o.op=E.filter(e=>e.k==='open'&&!e.abort).length;o.calv=sum(cx.hs,h=>h.calvings.filter(d=>inn(d)&&d>=h.since).length);o.gone=cx.hs.filter(h=>h.gone&&inn(h.gone)).length;
+    o.dopen=avg(b.filter(v=>v.res==='preg'&&v.dim!==null&&cow(v)).map(v=>v.dim));o.dfirst=avg(b.filter(v=>v.no===1&&v.dim!==null&&cow(v)).map(v=>v.dim));
+    // days that cows were open and past the waiting period
+    let days=0,bn=0,pn=0;const zz=plus(z,1);cx.hs.forEach(h=>h.calvings.forEach((c,i)=>{let s=plus(c,WAIT),t=[zz,h.calvings[i+1],h.gone].filter(Boolean).sort()[0];if(a>s)s=a;if(h.since>s)s=h.since;if(s>=t)return;let d=gap(s,t);h.spans.forEach(([p,q])=>{const x=p>s?p:s,y=q&&q<t?q:t;if(x<y)d-=gap(x,y)});days+=d;h.all.forEach(v=>{if(v.date>=s&&v.date<t){bn++;if(v.res==='preg')pn++}})}));
+    if(days>=21){o.hr=[bn,days/21];if(!o.wait)o.pr=[pn,days/21]}}
+  return o;
+}
+const mVal=(k,o)=>{const v=o[k];return v===undefined||v===null?null:MF[k]==='%'?v[0]/v[1]*100:v};
+const mFmt=(k,v)=>v===null?'–':({n:nf,$:x=>'$'+nf(x),'%':x=>Math.round(x)+'%',d:nf,r:x=>x.toFixed(1)})[MF[k]](v);
+function mDiff(k,x,y){if(x===null||y===null)return'–';const t=L(),f=MF[k],r=v=>f==='r'?Math.round(v*10)/10:Math.round(v),d=r(r(x)-r(y)),g=d>0?'+':d<0?'−':'',n=Math.abs(d);if(!d)return'0';return f==='%'?g+t.mPts(n):g+(f==='$'?'$':'')+(f==='r'?n.toFixed(1):nf(n))+(f!=='d'&&f!=='r'&&r(y)?`<small>${g}${nf(Math.abs((x-y)/y*100))}%</small>`:'')}
+function paintMonths(rows,valid,ready){
+  $('mmain').hidden=true;mL=null;if(tab!=='months')return;const t=L();$('main').hidden=$('add').hidden=true;$('figs').innerHTML='';$('sub').textContent='';$('how').textContent=t.mHow;$('demoOn').hidden=true;
+  if(!ready||!(demo||got.r)){if(ready)$('head').textContent=t.slow;return}
+  const hs=herd(),by=Object.fromEntries(rows.map(r=>[r.id,[]])),lo=a=>a.reduce((p,q)=>q&&(!p||q<p)?q:p,'');valid.forEach(v=>{if(by[v.bull])by[v.bull].push(v)});Object.values(by).forEach(a=>a.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:x.at-y.at));
+  const cx={rows,valid,by,hs,B:Object.fromEntries(rows.map(r=>[r.id,r])),sv:hs.flatMap(h=>h.all.map(v=>({...v,since:h.since}))),ev:hs.flatMap(h=>h.ev.filter(e=>!e.force)),s0:lo(valid.map(v=>v.date)),r0:lo(hs.map(h=>h.since))},first=lo([cx.s0,cx.r0]);
+  if(!first){$('head').textContent=t.mNone;$('sub').textContent=t.mNoneSub;$('demoOn').hidden=!!demo;return}
+  const now=today.slice(0,7),list=[];for(let i=0;i<36&&(i<2||mBack(now,i)>=first.slice(0,7));i++)list.push(mBack(now,i));
+  if(!list.includes(mSel.a))mSel.a=list[0];if(!list.includes(mSel.b)||mSel.b===mSel.a)mSel.b=list.find(m=>m<mSel.a)||list.find(m=>m!==mSel.a);
+  const opt=(sel,not)=>list.filter(m=>m!==not).map(m=>`<option value="${m}" ${m===sel?'selected':''}>${esc(mName(m,1))}${m===now&&today<mEnd(now)?' ('+t.mSoFar+')':''}</option>`).join('');
+  $('mA').innerHTML=opt(mSel.a);$('mB').innerHTML=opt(mSel.b,mSel.a);
+  const part=(mSel.a===now||mSel.b===now)&&today<mEnd(now),cap=part?+today.slice(8):0,A=monthCalc(cx,mSel.a,cap),B=monthCalc(cx,mSel.b,cap),yr=mSel.a.slice(0,4)!==mSel.b.slice(0,4),na=mName(mSel.a,yr),nb=mName(mSel.b,yr),sp=o=>{const y=yr?{year:'numeric'}:{},f=d=>fd(d,{month:'short',day:'numeric',...y});return f(o.a)+' – '+f(o.z)};
+  $('mmain').hidden=false;$('head').textContent=t.mHead(na,nb);
+  const oldest=A.a<B.a?A.a:B.a,late=(d,w)=>d&&d>oldest?t.mStart(w,fd(d,{month:'short',day:'numeric',year:'numeric'})):'';
+  $('mNote').textContent=(part?t.mSame:t.mFull)(sp(A),sp(B))+late(cx.s0,t.tabS)+late(cx.r0,t.tabR);
+  $('figs').innerHTML=['used','bred','cr'].filter(k=>mVal(k,A)!==null).map(k=>`<div><b>${mFmt(k,mVal(k,A))}</b><span>${esc(t.mN[k])}</span></div>`).join('');
+  const hd=`<thead><tr><th></th><th scope="col">${esc(fd(A.a,{month:'short',...(yr?{year:'2-digit'}:{})}))}</th><th scope="col">${esc(fd(B.a,{month:'short',...(yr?{year:'2-digit'}:{})}))}</th><th scope="col">${t.mCh}</th></tr></thead>`;
+  const cell=(k,o)=>{const v=mVal(k,o);return`<td>${mFmt(k,v)}${MF[k]==='%'&&k!=='pr'&&k!=='hr'&&v!==null?`<small>${t.of(o[k][0],o[k][1])}</small>`:v===null&&o.wait&&(k==='pr'||k==='spc'||k.startsWith('cr'))?`<small>${t.mWait}</small>`:''}</td>`};
+  const tbl=ks=>hd+'<tbody>'+ks.filter(([k])=>k!=='cost'||A.cost!==undefined||B.cost!==undefined).map(([k])=>`<tr class="${k===mKey?'on':''}"><th scope="row"><button data-mk="${k}" aria-pressed="${k===mKey}">${esc(t.mN[k])}</button></th>${cell(k,A)}${cell(k,B)}<td>${mDiff(k,mVal(k,A),mVal(k,B))}</td></tr>`).join('')+'</tbody>';
+  $('mS').innerHTML=tbl(MS);$('mR').innerHTML=tbl(MR);
+  const ids=[...new Set([...Object.keys(A.bulls),...Object.keys(B.bulls)])],q=(o,i)=>o.used===undefined?null:o.bulls[i]?o.bulls[i].n:0;ids.sort((x,y)=>(q(A,y)||0)-(q(A,x)||0)||(q(B,y)||0)-(q(B,x)||0));$('mBulls').hidden=!ids.length;
+  $('mU').innerHTML=hd+'<tbody>'+ids.map(i=>`<tr><th scope="row">${esc((A.bulls[i]||B.bulls[i]).name)}</th><td>${mFmt('used',q(A,i))}</td><td>${mFmt('used',q(B,i))}</td><td>${mDiff('used',q(A,i),q(B,i))}</td></tr>`).join('')+'</tbody>';
+  mL=[...Array(12)].map((_,i)=>{const m=mBack(now,11-i);return{m,o:monthCalc(cx,m,0)}});mChart();
+}
+function mChart(){
+  if(!mL)return;const t=L(),el=$('mch'),W=el.clientWidth||600,H=el.clientHeight||280,P=mL.map(x=>({m:x.m,v:mVal(mKey,x.o)})),l=10,top=26,bot=H-26,mx=Math.max(...P.map(x=>x.v||0))||1,cw=(W-l)/12,bw=Math.min(56,cw*.72);
+  $('mChT').textContent=t.mN[mKey];const sh=v=>cw<44&&v>=1000?(v/1000).toFixed(1)+'k':mFmt(mKey,v).replace(cw<44?/[$%]/:/$^/,'');let g=`<line x1="${l}" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--ink)"/>`;
+  P.forEach((x,i)=>{const c=l+cw*(i+.5),y=x.v===null?bot:bot-(bot-top)*x.v/mx,on=x.m===mSel.a||x.m===mSel.b;if(x.v)g+=`<rect x="${c-bw/2}" y="${y}" width="${bw}" height="${bot-y}" rx="3" fill="var(--${on?'ink':'bred'})"/>`;g+=`<text class="tot" x="${c}" y="${y-6}" text-anchor="middle">${sh(x.v)}</text><text x="${c}" y="${H-8}" text-anchor="middle">${esc(cw<34?fd(x.m+'-01',{month:'short'}).slice(0,cw<27?1:3):fd(x.m+'-01',{month:'short'}))}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.mN[mKey]+': '+P.map(x=>mName(x.m)+' '+mFmt(mKey,x.v)).join(', '))}">${g}</svg>`;
+}
+const mRO=new ResizeObserver(()=>{const w=$('mch').clientWidth;if(w&&w!==mRO.w){mRO.w=w;mChart()}});mRO.observe($('mch'));
+$('mA').onchange=e=>{const old=mSel.a;mSel.a=e.target.value;if(mSel.b===mSel.a)mSel.b=old;else if(mBack(old,1)===mSel.b)mSel.b='';paint()};$('mB').onchange=e=>{mSel.b=e.target.value;paint()};
 // ---- DairyComp import
 const COL={id:['ID','COWID','COW','ANIMALID','ANIMAL','COWNUMBER','NUMBER'],lact:['LACT','LACTATION','LAC'],fdat:['FDAT','FRESHDATE','FRSHDATE','FRESHDT','CALVINGDATE','FRESH'],rpro:['RPRO','RC','REPRO','REPROCODE','REPROSTATUS'],
   ev:['EVENT','EVENTS','EVT'],date:['DATE','EVENTDATE','EVDATE'],rem:['REMARK','REMARKS','REM','EVENTREMARK'],bred:['HDAT','BREDDATE','LASTBRED','LASTBREDDATE','LSTBRD','LSBRD','BRDDATE','HEATDATE'],tb:['TBRD','TIMESBRED'],sire:['LSIR','LSIRE','LASTSIRE','SERVICESIRE','LASTSERVICESIRE']};
@@ -672,6 +750,7 @@ document.addEventListener('click',e=>{
   if(b.classList.contains('x'))return b.closest('dialog').close();
   if(b.dataset.rm){if(arm(b,L().rmArm))put(b.dataset.coll||'moves',b.dataset.rm,null);return}
   if(b.dataset.tab){tab=b.dataset.tab;history.replaceState(null,'','#'+tab);return paint()}
+  if(b.dataset.mk){mKey=b.dataset.mk;paint();document.querySelector(`[data-mk="${mKey}"]`).focus({preventScroll:true});$('mChT').scrollIntoView({block:'nearest'});return}
   if(b.dataset.rani!==undefined){rani=b.dataset.rani;return paint()}
   if(b.dataset.times){times=+b.dataset.times;return paint()}
   if(b.dataset.more){openL[b.dataset.more]=1;return paint()}

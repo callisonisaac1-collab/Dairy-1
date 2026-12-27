@@ -32,3 +32,5 @@ The **Reproduction** tab lists animals to preg check and due to calve, with the 
 **Import from DairyComp** reads a report saved as CSV, either an events list (`EVENTS ID LACT FDAT RPRO \2SI`) or one line per cow (`LIST ID LACT FDAT HDAT TBRD LSIR RPRO`). Columns are found by name and can be corrected. Breedings by a bull in the tank take a straw out if they are dated after that bull's last tank count. Importing the same file again adds nothing twice, and nothing is written to DairyComp.
 
 **Automatic import** runs in the installed desktop app (Share menu, Install as app) on the computer that has DairyComp. It looks in one folder every 10 minutes and imports each new CSV report. It needs the app left open and the full-access permission, which Claude asks for again after each page update. DairyComp must save the report there, by hand or with the MyDC Process Scheduler.
+
+The **Months** tab compares any two months for every semen and reproduction number, with the change and a 12-month chart. If the current month is not over, the same days of both months are compared.
