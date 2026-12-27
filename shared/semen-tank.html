@@ -96,6 +96,8 @@ textarea{display:block;width:100%;margin-top:4px;min-height:180px;padding:10px;b
 #chart .hit{fill:transparent;outline:none}#chart .hit:hover,#chart .hit:focus{fill:var(--ink);fill-opacity:.08}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap}
 .tip b{display:block}.tip .dot{margin-right:6px;box-shadow:0 0 0 1.5px var(--bg)}
+.gt{position:relative;height:26px;border-radius:6px;background:var(--line);margin:8px 0 6px;overflow:hidden}.gt i{position:absolute;display:block}.gt .bd{top:0;bottom:0;background:var(--bred);opacity:.6}.gt .fl{left:0;top:8px;height:10px;background:var(--ink);border-radius:0 4px 4px 0}
+#goals .gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}#goals .gh b{font-size:28px;font-variant-numeric:tabular-nums}.cmp th button small{color:inherit}
 .h3{font-size:20px;line-height:1.2;margin:28px 0 8px}
 .ub{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 52px;gap:14px;align-items:center;padding:6px 0}
 .ub span:first-child{overflow-wrap:anywhere;font-weight:600}.ub b{text-align:right;font-variant-numeric:tabular-nums}
@@ -149,7 +151,7 @@ footer{padding-block:28px 90px}
   <p class="note" id="noNum" hidden></p>
   <section class="sec todo" id="todo"></section>
   <section class="sec"><h2 data-t="prT"></h2><p class="sm" data-t="prH"></p><p class="sm" style="margin-top:8px"><i class="sw"></i><span data-t="prP"></span><i class="sw b"></i><span data-t="prB"></span></p><div id="prc"></div><p id="prSay" role="status"></p><div class="nums" id="nums"></div></section>
-  <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div class="row"><span class="sm" id="tbL" data-t="tbL"></span><div class="seg" id="times" role="group" aria-labelledby="tbL"></div></div><div id="cr"></div><div class="todo one" id="tbList"></div></section>
+  <section class="sec"><div class="sech"><div><h2 data-t="crT"></h2><p class="sm" data-t="crH"></p></div><div class="seg" id="rani" role="group"></div></div><div class="row"><span class="sm" id="tbL" data-t="tbL"></span><div class="seg" id="times" role="group" aria-labelledby="tbL"></div></div><div id="goals"></div><div id="cr"></div><div class="todo one" id="tbList"></div></section>
   <section class="sec"><h2 data-t="findT"></h2><label><span data-t="fNum1"></span><input id="find" maxlength="20" autocomplete="off" style="max-width:260px"></label><p id="fSay" style="margin-top:12px"></p><ul id="fEv"></ul></section>
 </div></main>
 <main class="band" id="mmain" hidden><div class="in">
@@ -184,6 +186,11 @@ footer{padding-block:28px 90px}
   <label><span data-t="fDate"></span><input id="e-date" type="date" required></label>
   <p class="sm" id="e-help" style="margin-top:10px"></p>
   <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" data-t="save"></button></div></form></dialog>
+<dialog id="goalDlg"><form id="goalForm"><h2 data-t="gT"></h2><p class="sm" data-t="gH"></p>
+  <h3 class="h3" id="gCow"></h3><div class="f2"><label><span data-t="gLo"></span><input id="g-cow-0" type="number" inputmode="numeric" min="1" max="100" step="1"></label><label><span data-t="gHi"></span><input id="g-cow-1" type="number" inputmode="numeric" min="1" max="100" step="1"></label></div>
+  <h3 class="h3" id="gHeif"></h3><div class="f2"><label><span data-t="gLo"></span><input id="g-heifer-0" type="number" inputmode="numeric" min="1" max="100" step="1"></label><label><span data-t="gHi"></span><input id="g-heifer-1" type="number" inputmode="numeric" min="1" max="100" step="1"></label></div>
+  <p id="g-say" role="status" style="margin-top:10px"></p>
+  <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" data-t="save"></button></div></form></dialog>
 <dialog id="herdDlg" style="width:min(640px,calc(100vw - 28px))"><form id="herdForm"><h2 data-t="herdAdd"></h2><p class="sm" data-t="herdH"></p>
   <label><span data-t="herdL"></span><textarea id="h-text" spellcheck="false" placeholder="4021, 10/3/2026, 12/10/2026&#10;4035, 2/14/2026, 5/20/2026, P&#10;H118, , 12/1/2026"></textarea></label><p class="sm" id="h-say" role="status" style="margin-top:8px"></p>
   <div class="dlg"><span class="sp"></span><button type="button" class="x" data-t="cancel"></button><button class="go" id="h-go" data-t="save"></button></div></form></dialog>
@@ -205,7 +212,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const p1=(n,a,b)=>+n===1?a:b;
 const T={
-en:{tabM:'Months',mA:'Month',mB:'Compare with',mChH:'Last 12 months. Tap any name below to see it here.',mPrev:'Month before',mYear:'Same month last year',mChY:(a,b)=>`${a} to ${b}, each month beside the same month a year earlier. Tap any name below to see it here.`,mChC:(m,d)=>` ${m} is counted through day ${d} in both years.`,mFill:' To fill in last year, import 27 months of events from DairyComp.',mRH:'Months are by breeding date for conception and pregnancy rates.',mCh:'Change',mHead:(a,b)=>`${a} compared with ${b}`,mNone:'No months to compare yet',mNoneSub:'This fills in as straws, breedings and calvings are recorded or imported.',
+en:{gT:'Conception goals',gBtn:'Change goals',gH:'Percent of breedings that end in a pregnancy. Leave both boxes empty for no goal.',gLo:'From (%)',gHi:'To (%)',gBad:'Fill in both numbers from 1 to 100, the lower one first.',gSaved:'Goals saved',gR:(a,b)=>a===b?a+'%':`${a}–${b}%`,gGoal:r=>`Goal ${r}`,gUnder:(r,n)=>`Goal ${r}. ${n} ${p1(n,'point','points')} under.`,gIn:r=>`Goal ${r}. On goal.`,gOver:(r,n)=>`Goal ${r}. ${n} ${p1(n,'point','points')} above.`,gNo:'No goal set.',gNone:'No results yet.',gShade:r=>` The shaded band is the goal, ${r}.`,
+ tabM:'Months',mA:'Month',mB:'Compare with',mChH:'Last 12 months. Tap any name below to see it here.',mPrev:'Month before',mYear:'Same month last year',mChY:(a,b)=>`${a} to ${b}, each month beside the same month a year earlier. Tap any name below to see it here.`,mChC:(m,d)=>` ${m} is counted through day ${d} in both years.`,mFill:' To fill in last year, import 27 months of events from DairyComp.',mRH:'Months are by breeding date for conception and pregnancy rates.',mCh:'Change',mHead:(a,b)=>`${a} compared with ${b}`,mNone:'No months to compare yet',mNoneSub:'This fills in as straws, breedings and calvings are recorded or imported.',
  mSame:(a,b)=>`This month is not over, so the same days are compared: ${a} and ${b}.`,mFull:(a,b)=>`${a} and ${b}.`,mStart:(w,d)=>` ${w} records start ${d}, so earlier numbers are missing or partial.`,mPts:n=>`${n} points`,mWait:'waiting on checks',mSoFar:'so far',
  mHow:'A dash means there is nothing recorded yet or preg check results are still to come. Conception rate counts breedings at least 32 days old that have a result. The monthly pregnancy rate is pregnancies for every 21 days that a cow was open and past 60 days in milk, so it can differ a little from the Reproduction tab.',
  mN:{used:'Straws used',sexed:'Sexed',beef:'Angus / beef',conv:'Conventional',uh:'Used on heifers',uc:'Used on cows',cost:'Cost of straws used',rec:'Straws received',on:'Straws in the tank at the end',bred:'Breedings',bh:'Heifers bred',bc:'Cows bred',cr:'Conception rate',crh:'Conception, heifers',crc:'Conception, cows',crs:'Conception, sexed',crb:'Conception, Angus / beef',crv:'Conception, conventional',cr1:'Conception, 1st breeding',spc:'Breedings per pregnancy',pr:'21-day pregnancy rate',hr:'Bred every 21 days',pg:'Preg checks: pregnant',op:'Preg checks: open',calv:'Calvings',dopen:'Days open at pregnancy',dfirst:'Days in milk at first breeding',gone:'Sold or died'},
@@ -247,7 +255,8 @@ en:{tabM:'Months',mA:'Month',mB:'Compare with',mChH:'Last 12 months. Tap any nam
  asof:d=>`Today, ${d}`,noLog:'Nothing logged yet.',
  v:{used:n=>`${n} out`,received:n=>`${n} in`,count:n=>`Counted ${n}`},rm:'Remove',rmArm:'Remove?',saved:(m,b)=>`${b}: ${m}`,
  demo:'Example with made-up bulls. Nothing here is saved.',ro:'You can look but not change the tank. Ask the owner for Contributor access.',fail:'That was not saved. Check your connection and try again.',noDb:'Open this page in Claude, signed in, to use the tank.',load:'The tank could not be loaded. Reopen the page to try again.',slow:'Still connecting…'},
-es:{tabM:'Meses',mA:'Mes',mB:'Comparar con',mChH:'Últimos 12 meses. Toca un nombre de abajo para verlo aquí.',mPrev:'Mes anterior',mYear:'Mismo mes, año pasado',mChY:(a,b)=>`De ${a} a ${b}, cada mes junto al mismo mes del año anterior. Toca un nombre de abajo para verlo aquí.`,mChC:(m,d)=>` En ${m} se cuenta hasta el día ${d} en los dos años.`,mFill:' Para llenar el año pasado, importa 27 meses de eventos de DairyComp.',mRH:'En concepción y preñez, el mes es el de la inseminación.',mCh:'Cambio',mHead:(a,b)=>`${a[0].toUpperCase()+a.slice(1)} comparado con ${b}`,mNone:'Aún no hay meses para comparar',mNoneSub:'Se llena al registrar o importar pajillas, inseminaciones y partos.',
+es:{gT:'Metas de concepción',gBtn:'Cambiar metas',gH:'Porcentaje de inseminaciones que terminan en preñez. Deja los dos cuadros vacíos para no tener meta.',gLo:'Desde (%)',gHi:'Hasta (%)',gBad:'Pon los dos números, de 1 a 100, el menor primero.',gSaved:'Metas guardadas',gR:(a,b)=>a===b?a+'%':`${a}–${b}%`,gGoal:r=>`Meta ${r}`,gUnder:(r,n)=>`Meta ${r}. ${n} ${p1(n,'punto','puntos')} por debajo.`,gIn:r=>`Meta ${r}. En la meta.`,gOver:(r,n)=>`Meta ${r}. ${n} ${p1(n,'punto','puntos')} por encima.`,gNo:'Sin meta.',gNone:'Aún sin resultados.',gShade:r=>` La franja sombreada es la meta, ${r}.`,
+ tabM:'Meses',mA:'Mes',mB:'Comparar con',mChH:'Últimos 12 meses. Toca un nombre de abajo para verlo aquí.',mPrev:'Mes anterior',mYear:'Mismo mes, año pasado',mChY:(a,b)=>`De ${a} a ${b}, cada mes junto al mismo mes del año anterior. Toca un nombre de abajo para verlo aquí.`,mChC:(m,d)=>` En ${m} se cuenta hasta el día ${d} en los dos años.`,mFill:' Para llenar el año pasado, importa 27 meses de eventos de DairyComp.',mRH:'En concepción y preñez, el mes es el de la inseminación.',mCh:'Cambio',mHead:(a,b)=>`${a[0].toUpperCase()+a.slice(1)} comparado con ${b}`,mNone:'Aún no hay meses para comparar',mNoneSub:'Se llena al registrar o importar pajillas, inseminaciones y partos.',
  mSame:(a,b)=>`Este mes no ha terminado; se comparan los mismos días: ${a} y ${b}.`,mFull:(a,b)=>`${a} y ${b}.`,mStart:(w,d)=>` Los registros de ${w.toLowerCase()} empiezan el ${d}; lo anterior falta o está incompleto.`,mPts:n=>`${n} puntos`,mWait:'faltan chequeos',mSoFar:'hasta hoy',
  mHow:'Una raya significa que aún no hay registros o faltan chequeos. La concepción cuenta inseminaciones de 32 días o más con resultado. La tasa de preñez mensual son preñeces por cada 21 días que una vaca estuvo vacía y con más de 60 días en leche; puede variar un poco de la pestaña Reproducción.',
  mN:{used:'Pajillas usadas',sexed:'Sexado',beef:'Angus / carne',conv:'Convencional',uh:'Usadas en vaquillas',uc:'Usadas en vacas',cost:'Costo de pajillas usadas',rec:'Pajillas recibidas',on:'Pajillas en el tanque al final',bred:'Inseminaciones',bh:'Vaquillas inseminadas',bc:'Vacas inseminadas',cr:'Tasa de concepción',crh:'Concepción, vaquillas',crc:'Concepción, vacas',crs:'Concepción, sexado',crb:'Concepción, Angus / carne',crv:'Concepción, convencional',cr1:'Concepción, 1ª inseminación',spc:'Inseminaciones por preñez',pr:'Tasa de preñez de 21 días',hr:'Inseminadas cada 21 días',pg:'Chequeos: preñadas',op:'Chequeos: vacías',calv:'Partos',dopen:'Días abiertos al preñarse',dfirst:'Días en leche a la 1ª inseminación',gone:'Vendidas o muertas'},
@@ -295,7 +304,7 @@ const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+
 const D=s=>new Date(s+'T12:00:00'),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const fd=(s,o={month:'short',day:'numeric'})=>D(s).toLocaleDateString(lang==='es'?'es-US':'en-US',o),nf=n=>Math.round(n).toLocaleString('en-US');
 let auSt='',au={};try{au=JSON.parse(ls.get('st.auto'))||{}}catch{}
-let tab={'#repro':'repro','#months':'months'}[location.hash]||'semen',mSel={mode:ls.get('st.mm')==='year'?'year':'prev'},mKey='used',mL=null,repro=[],dcD=[],sires=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
+let tab={'#repro':'repro','#months':'months'}[location.hash]||'semen',mSel={mode:ls.get('st.mm')==='year'?'year':'prev'},mKey='used',mL=null,repro=[],dcD=[],sires=[],goalD=[],fresh={},undoL=[],openL={},rani='',times=0,prAt=null;
 let db=null,ok=true,bulls=[],moves=[],got={},demo=null,edit=null,act=null,note='',lastMove=null,bulk=false,shown=8,tt,today=day();
 
 // ---- example, kept in this tab only
@@ -318,9 +327,11 @@ function example(){
     while(go<end){if(cow&&r()<.3){go+=21;continue}const x=b[heif?(r()<.75?0:2):Math.floor(r()*5)],hit=r()<(heif?.55:.36);ev(no,'bred',go,{bull:x.id,name:x.name,type:x.type,group:cow?'cow':'heifer'});const c=go+33+Math.floor(r()*7);
       if(c>=end)break;if(!hit){ev(no,'open',c);go=c+2+Math.floor(r()*9);continue}ev(no,'preg',c);const cv=go+277+Math.floor(r()*6);if(cv>=end)break;ev(no,'calved',cv);cow=true;go=cv+58+Math.floor(r()*22)}
     ev(no,'gone',end)}
-  return{bulls:b,moves:m,repro:R,dc:[],sires:[]};
+  return{bulls:b,moves:m,repro:R,dc:[],sires:[],goals:[]};
 }
-const src=()=>demo||{bulls,moves,repro,dc:dcD,sires};
+const src=()=>demo||{bulls,moves,repro,dc:dcD,sires,goals:goalD};
+// conception goals: goals/cr {cow:[from,to]|null,heifer:[from,to]|null}; until someone saves, 70 to 80 for both
+const goalOf=g=>{const d=(src().goals||[]).find(x=>x.id==='cr');return d?(Array.isArray(d[g])?d[g]:null):[70,80]},goalMk=k=>k==='crc'?goalOf('cow'):k==='crh'?goalOf('heifer'):null;
 // ---- DairyComp data: dc/{bucket} = {a:{[animal]:{ev:[...],from}}}. Straws used there are worked out, never stored twice
 const norm=x=>String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,''),sk=x=>norm(x).replace(/^0+/,'');
 function sireOf(){const {bulls:bs,sires:ss}=src(),M=Object.fromEntries((ss||[]).map(x=>[x.id,x])),B=Object.fromEntries(bs.map(b=>[b.id,b])),c={};
@@ -480,7 +491,10 @@ function paintRepro(rows,ready){
   $('rani').innerHTML=['','heifer','cow'].map((k,i)=>`<button data-rani="${k}" aria-pressed="${rani===k}">${t.anis[i]}</button>`).join('');
   const grp=(vs,ks,f)=>ks.map(([k,l])=>{const a=vs.filter(v=>f(v)===k);return[l,a.filter(v=>v.res==='preg').length,a.length]}).filter(x=>x[2]);
   const cap=n=>Math.min(4,n),vg=s.res.filter(v=>!rani||(v.group==='cow'?'cow':'heifer')===rani),vs=vg.filter(v=>!times||(v.no&&cap(v.no)===times)),bn=[...new Set(vs.map(v=>v.bull).filter(Boolean))];
-  const tb=[[t.crWho,grp(s.res.filter(v=>!times||(v.no&&cap(v.no)===times)),[['heifer',t.anis[1]],['cow',t.anis[2]]],v=>v.group==='cow'?'cow':'heifer')],[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vg,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&cap(v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
+  const tb=[[t.crType,grp(vs,KS.map(k=>[k,t[k]]),v=>v.type)],[t.crNo,grp(vg,t.nos.map((n,i)=>[i+1,n]),v=>v.no&&cap(v.no))],[t.crBull,grp(vs,bn.map(b=>[b,b]),v=>v.bull).sort((a,b)=>b[2]-a[2])]];
+  const G=['cow','heifer'].filter(g=>!rani||rani===g).map(g=>{const a=s.res.filter(v=>(v.group==='cow'?'cow':'heifer')===g&&(!times||(v.no&&cap(v.no)===times))),n=a.length,k=a.filter(v=>v.res==='preg').length,p=n?Math.round(k/n*100):null,q=goalOf(g),r=q&&t.gR(...q);
+    return`<div><h3 class="h3">${t.anis[g==='cow'?2:1]}</h3><div class="gh"><span>${!q?t.gNo:p===null?t.gGoal(r)+'. '+t.gNone:p<q[0]?t.gUnder(r,q[0]-p):p>q[1]?t.gOver(r,p-q[1]):t.gIn(r)}</span><b>${p===null?'–':p+'%'}</b></div><div class="gt" aria-hidden="true">${q?`<i class="bd" style="left:${q[0]}%;width:${Math.max(1,q[1]-q[0])}%"></i>`:''}${p?`<i class="fl" style="width:${p}%"></i>`:''}</div>${n?`<p class="sm">${t.of(k,n)}</p>`:''}</div>`}).join('');
+  $('goals').innerHTML=`<div class="two">${G}</div>${live()&&(demo||got.g)?`<button type="button" id="gBtn" style="margin-top:14px">${t.gBtn}</button>`:''}`;
   $('cr').innerHTML=s.res.length?`<div class="two">${tb.filter(x=>x[1].length).map(([n,r])=>`<div><h3 class="h3">${n}</h3>${r.map(([l,a,b])=>`<div class="ub"><span>${esc(l)}</span><div><i class="pl" style="width:${a/b*100}%"></i></div><b>${pc(a,b)}</b><p class="sm">${t.of(a,b)}</p></div>`).join('')}</div>`).join('')}</div>`:`<p>${t.crNone}</p>`;
   $('times').innerHTML=t.tbs.map((x,i)=>`<button data-times="${i}" aria-pressed="${times===i}">${x}</button>`).join('');
   const tl=s.live.filter(h=>h.svc.length&&(!rani||h.group===rani)&&(!times||cap(h.n)===times)).sort((a,b)=>b.n-a.n||a.preg-b.preg||(b.dim??-1)-(a.dim??-1)||(a.no<b.no?-1:1)),tm=openL.times?tl.length:10;
@@ -579,24 +593,25 @@ function paintMonths(rows,valid,ready){
   $('figs').innerHTML=['used','bred','cr'].filter(k=>mVal(k,A)!==null).map(k=>`<div><b>${mFmt(k,mVal(k,A))}</b><span>${esc(t.mN[k])}</span></div>`).join('');
   const hd=`<thead><tr><th></th><th scope="col">${esc(fd(A.a,{month:'short',...(yr?{year:'numeric'}:{})}))}</th><th scope="col">${esc(fd(B.a,{month:'short',...(yr?{year:'numeric'}:{})}))}</th><th scope="col">${t.mCh}</th></tr></thead>`;
   const cell=(k,o)=>{const v=mVal(k,o);return`<td>${mFmt(k,v)}${MF[k]==='%'&&k!=='pr'&&k!=='hr'&&v!==null?`<small>${t.of(o[k][0],o[k][1])}</small>`:v===null&&o.wait&&(k==='pr'||k==='spc'||k.startsWith('cr'))?`<small>${t.mWait}</small>`:''}</td>`};
-  const tbl=ks=>hd+'<tbody>'+ks.filter(([k])=>k!=='cost'||A.cost!==undefined||B.cost!==undefined).map(([k])=>`<tr class="${k===mKey?'on':''}"><th scope="row"><button data-mk="${k}" aria-pressed="${k===mKey}">${esc(t.mN[k])}</button></th>${cell(k,A)}${cell(k,B)}<td>${mDiff(k,mVal(k,A),mVal(k,B))}</td></tr>`).join('')+'</tbody>';
+  const tbl=ks=>hd+'<tbody>'+ks.filter(([k])=>k!=='cost'||A.cost!==undefined||B.cost!==undefined).map(([k])=>`<tr class="${k===mKey?'on':''}"><th scope="row"><button data-mk="${k}" aria-pressed="${k===mKey}">${esc(t.mN[k])}${goalMk(k)?`<small>${t.gGoal(t.gR(...goalMk(k)))}</small>`:''}</button></th>${cell(k,A)}${cell(k,B)}<td>${mDiff(k,mVal(k,A),mVal(k,B))}</td></tr>`).join('')+'</tbody>';
   $('mS').innerHTML=tbl(MS);$('mR').innerHTML=tbl(MR);
   const ids=[...new Set([...Object.keys(A.bulls),...Object.keys(B.bulls)])],q=(o,i)=>o.used===undefined?null:o.bulls[i]?o.bulls[i].n:0;ids.sort((x,y)=>(q(A,y)||0)-(q(A,x)||0)||(q(B,y)||0)-(q(B,x)||0));$('mBulls').hidden=!ids.length;
   $('mU').innerHTML=hd+'<tbody>'+ids.map(i=>`<tr><th scope="row">${esc((A.bulls[i]||B.bulls[i]).name)}</th><td>${mFmt('used',q(A,i))}</td><td>${mFmt('used',q(B,i))}</td><td>${mDiff('used',q(A,i),q(B,i))}</td></tr>`).join('')+'</tbody>';
   const end=year&&mSel.a<mBack(now,11)?mSel.a:now;mL=[...Array(12)].map((_,i)=>{const m=mBack(end,11-i),c=year&&m===now&&today<mEnd(now)?+today.slice(8):0;return{m,o:monthCalc(cx,m,c),...(year?{p:monthCalc(cx,mBack(m,12),c)}:{})}});
-  $('mChS').textContent=year?t.mChY(mName(mL[0].m,1),mName(end,1))+(end===now&&today<mEnd(now)?t.mChC(mName(now),+today.slice(8)):''):t.mChH;mChart();
+  $('mChS').textContent=year?t.mChY(mName(mL[0].m,1),mName(end,1))+(end===now&&today<mEnd(now)?t.mChC(mName(now),+today.slice(8)):''):t.mChH;if(goalMk(mKey))$('mChS').textContent+=t.gShade(t.gR(...goalMk(mKey)));mChart();
 }
+const goalBand=(l,W,top,bot,mx)=>{const q=goalMk(mKey);if(!q)return'';const y=v=>bot-(bot-top)*v/mx;return`<rect x="${l}" y="${y(q[1])}" width="${W-l}" height="${Math.max(3,y(q[0])-y(q[1]))}" fill="var(--bred)" opacity=".3"/>`};
 function mChart(){
-  if(!mL)return;if(mL[0].p)return mChartY();$('mKeyL').hidden=true;const t=L(),el=$('mch'),W=el.clientWidth||600,H=el.clientHeight||280,P=mL.map(x=>({m:x.m,v:mVal(mKey,x.o)})),l=10,top=26,bot=H-26,mx=Math.max(...P.map(x=>x.v||0))||1,cw=(W-l)/12,bw=Math.min(56,cw*.72);
-  $('mChT').textContent=t.mN[mKey];const sh=v=>cw<44&&v>=1000?(v/1000).toFixed(1)+'k':mFmt(mKey,v).replace(cw<44?/[$%]/:/$^/,'');let g=`<line x1="${l}" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--ink)"/>`;
+  if(!mL)return;if(mL[0].p)return mChartY();$('mKeyL').hidden=true;const t=L(),el=$('mch'),W=el.clientWidth||600,H=el.clientHeight||280,P=mL.map(x=>({m:x.m,v:mVal(mKey,x.o)})),l=10,top=26,bot=H-26,mx=Math.max(...P.map(x=>x.v||0),(goalMk(mKey)||[])[1]||0)||1,cw=(W-l)/12,bw=Math.min(56,cw*.72);
+  $('mChT').textContent=t.mN[mKey];const sh=v=>cw<44&&v>=1000?(v/1000).toFixed(1)+'k':mFmt(mKey,v).replace(cw<44?/[$%]/:/$^/,'');let g=goalBand(l,W,top,bot,mx)+`<line x1="${l}" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--ink)"/>`;
   P.forEach((x,i)=>{const c=l+cw*(i+.5),y=x.v===null?bot:bot-(bot-top)*x.v/mx,on=x.m===mSel.a||x.m===mSel.b;if(x.v)g+=`<rect x="${c-bw/2}" y="${y}" width="${bw}" height="${bot-y}" rx="3" fill="var(--${on?'ink':'bred'})"/>`;g+=`<text class="tot" x="${c}" y="${y-6}" text-anchor="middle">${sh(x.v)}</text><text x="${c}" y="${H-8}" text-anchor="middle">${esc(cw<34?fd(x.m+'-01',{month:'short'}).slice(0,cw<27?1:3):fd(x.m+'-01',{month:'short'}))}</text>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.mN[mKey]+': '+P.map(x=>mName(x.m)+' '+mFmt(mKey,x.v)).join(', '))}">${g}</svg>`;
 }
 // two bars a month: a year earlier, then this one. Numbers sit on the bars only where they fit; the picked month is always spelled out above
 function mChartY(){
-  const t=L(),el=$('mch'),W=el.clientWidth||600,H=el.clientHeight||280,P=mL.map(x=>({m:x.m,v:mVal(mKey,x.o),p:mVal(mKey,x.p)})),l=10,top=26,bot=H-26,mx=Math.max(...P.flatMap(x=>[x.v||0,x.p||0]))||1,cw=(W-l)/12,bw=Math.min(26,cw*.38),wide=cw>=60;
+  const t=L(),el=$('mch'),W=el.clientWidth||600,H=el.clientHeight||280,P=mL.map(x=>({m:x.m,v:mVal(mKey,x.o),p:mVal(mKey,x.p)})),l=10,top=26,bot=H-26,mx=Math.max(...P.flatMap(x=>[x.v||0,x.p||0]),(goalMk(mKey)||[])[1]||0)||1,cw=(W-l)/12,bw=Math.min(26,cw*.38),wide=cw>=60;
   $('mChT').textContent=t.mN[mKey];const s=P.find(x=>x.m===mSel.a);$('mKeyL').hidden=!s;if(s)$('mKeyL').innerHTML=[['b',mBack(s.m,12),s.p],['',s.m,s.v]].map(([c,m,v])=>`<span><i class="sw ${c}"></i>${esc(mName(m,1))}: <b>${mFmt(mKey,v)}</b></span>`).join('');
-  const sh=v=>v===null?'':v>=1000?(v/1000).toFixed(1)+'k':mFmt(mKey,v).replace(/[$%]/,'');let g=`<line x1="${l}" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--ink)"/>`;
+  const sh=v=>v===null?'':v>=1000?(v/1000).toFixed(1)+'k':mFmt(mKey,v).replace(/[$%]/,'');let g=goalBand(l,W,top,bot,mx)+`<line x1="${l}" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--ink)"/>`;
   P.forEach((x,i)=>{const c=l+cw*(i+.5),on=x.m===mSel.a;[[x.p,c-1-bw,'bred'],[x.v,c+1,'ink']].forEach(([v,X,f])=>{const h=(bot-top)*(v||0)/mx;if(v)g+=`<rect x="${X}" y="${bot-h}" width="${bw}" height="${h}" rx="3" fill="var(--${f})"/>`;if(wide)g+=`<text class="tot" x="${X+bw/2}" y="${bot-h-6}" text-anchor="middle">${sh(v)}</text>`});
     g+=`<text ${on?'class="tot"':''} x="${c}" y="${H-8}" text-anchor="middle">${esc(fd(x.m+'-01',{month:'short'}).slice(0,cw<27?1:cw<34?3:9))}</text>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.mN[mKey]+': '+P.map(x=>mName(x.m,1)+' '+mFmt(mKey,x.v)+', '+mName(mBack(x.m,12),1)+' '+mFmt(mKey,x.p)).join('; '))}">${g}</svg>`;
@@ -782,6 +797,9 @@ document.addEventListener('click',e=>{
 $('add').onclick=()=>openBull(null);$('demoOn').onclick=()=>{demo=example();paint()};$('demoOff').onclick=()=>{demo=null;$('toast').hidden=true;paint()};
 $('undo').onclick=async()=>{$('toast').hidden=true;const u=undoL;undoL=[];lastMove=null;bulk=u.length>9;try{for(const[c,i,d]of u)await put(c,i,d||null)}finally{if(bulk){bulk=false;paint()}}};
 $('addNum').onclick=()=>{const m=lastMove;$('toast').hidden=true;if(m)openEv('bred','',{swap:m.id,bull:m.b.id,group:m.animal,date:m.date})};
+$('goals').onclick=e=>{if(!e.target.closest('#gBtn'))return;const t=L();$('gCow').textContent=t.anis[2];$('gHeif').textContent=t.anis[1];$('g-say').textContent='';['cow','heifer'].forEach(g=>[0,1].forEach(i=>$(`g-${g}-${i}`).value=(goalOf(g)||[])[i]??''));$('goalDlg').showModal()};
+$('goalForm').onsubmit=async e=>{e.preventDefault();const d={};for(const g of['cow','heifer']){const v=[0,1].map(i=>$(`g-${g}-${i}`).value.trim());if(!v[0]&&!v[1]){d[g]=null;continue}const n=v.map(Number);if(!v[0]||!v[1]||n[0]>n[1]){$('g-say').textContent=L().gBad;return}d[g]=n}
+  const o=(src().goals||[]).find(x=>x.id==='cr');if(await put('goals','cr',d)){$('goalDlg').close();toast(L().gSaved,[['goals','cr',o?{cow:o.cow,heifer:o.heifer}:null]])}else $('g-say').textContent=L().fail};
 $('rec').onclick=()=>openEv('bred');$('find').oninput=()=>findPaint(null,live()&&(demo||got.r));
 $('older').onclick=()=>{shown+=20;paint()};
 $('lang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('st.lang',lang);paint()};
@@ -796,6 +814,7 @@ paint();
   const bad=()=>{note='load';paint()},tm=setTimeout(()=>{if(!(got.b&&got.m&&got.d&&got.s))bad()},10000);
   const on=(n,k,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(s.docs.length||!s.metadata.fromCache)got[k]=1;if(!s.metadata.fromCache)fresh[k]=1;if(got.b&&got.m&&got.d&&got.s){clearTimeout(tm);if(note==='load')note=''}paint()},bad);
   on('bulls','b',v=>bulls=v);on('moves','m',v=>moves=v);on('repro','r',v=>repro=v);on('dc','d',v=>dcD=v);on('sires','s',v=>sires=v);
+  db.collection('goals').onSnapshot(s=>{goalD=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got.g=1;paint()},()=>{});
 })();
 }
 </script>

@@ -34,3 +34,5 @@ The **Reproduction** tab lists animals to preg check and due to calve, with the 
 **Automatic import** runs in the installed desktop app (Share menu, Install as app) on the computer that has DairyComp. It looks in one folder every 10 minutes and imports each new CSV report. It needs the app left open and the full-access permission, which Claude asks for again after each page update. DairyComp must save the report there, by hand or with the MyDC Process Scheduler.
 
 The **Months** tab compares any two months for every semen and reproduction number, with the change and a 12-month chart. One button compares with the month before, another with the same month last year (the chart then pairs each month with the year before). If the current month is not over, the same days of both months are compared.
+
+**Conception goals** for cows and heifers start at 70 to 80% and can be changed on the Reproduction tab. The Months tab shows them too.
