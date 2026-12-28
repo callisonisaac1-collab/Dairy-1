@@ -36,3 +36,5 @@ The **Reproduction** tab lists animals to preg check and due to calve, with the 
 The **Months** tab compares any two months for every semen and reproduction number, with the change and a 12-month chart. One button compares with the month before, another with the same month last year (the chart then pairs each month with the year before). If the current month is not over, the same days of both months are compared.
 
 **First breeding goals** start at 70 to 80 days in milk for cows and 13 to 15 months of age for heifers, and can be changed on the Reproduction tab. It shows how many were first bred on goal, and conception by days in milk or age. Heifer age needs the birth date (`BDAT`) from DairyComp. The Months tab shows these too.
+
+**Fresh cows** (Months tab) flags months when more cows calved than usual (20% over the average, or your own number), compares how those cows did with cows from normal months, and checks whether they explain a month when cow conception dropped.
